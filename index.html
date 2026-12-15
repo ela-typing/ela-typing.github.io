@@ -346,6 +346,49 @@ nav.icons{display:flex;align-items:center;gap:0;flex:none}
 .vtoast.big{color:var(--main);font-size:15px}
 .vtoast.out{opacity:0;transform:translateY(-6px)}
 @keyframes vtoast{from{opacity:0;transform:translateY(-10px) scale(.9)}}
+/* versus: power-ups */
+.vpw{margin-left:auto;pointer-events:auto;display:flex;align-items:center;gap:6px;font-size:11px;color:var(--sub);padding:4px 9px;border-radius:999px;background:color-mix(in srgb,var(--sub) 12%,transparent);transition:background .2s,color .2s,transform .1s}
+.vpw+.vlx{margin-left:6px}
+.vpw:active{transform:scale(.94)}
+.vpw.ready{background:var(--main);color:var(--bg);animation:vpwpop .45s cubic-bezier(.3,1.6,.5,1),vpwglow 1.6s ease-in-out .45s infinite}
+.vpw.ready b{font-weight:500}
+.vpw kbd{font:inherit;font-size:10px;padding:1px 5px;border-radius:5px;background:color-mix(in srgb,var(--bg) 25%,transparent)}
+.vpwring{width:13px;height:13px;border-radius:50%;background:conic-gradient(var(--main) calc(var(--p)*360deg),color-mix(in srgb,var(--sub) 30%,transparent) 0);-webkit-mask:radial-gradient(circle,transparent 3.5px,#000 4px);mask:radial-gradient(circle,transparent 3.5px,#000 4px)}
+@keyframes vpwpop{0%{transform:scale(.6)}}
+@keyframes vpwglow{50%{box-shadow:0 0 16px color-mix(in srgb,var(--main) 60%,transparent)}}
+#wordsWrap.frozen{animation:vfreeze .25s ease-out}
+#wordsWrap.frozen #words{filter:saturate(.3) blur(1.5px);opacity:.3}
+#wordsWrap.frozen::after{content:"frozen";position:absolute;inset:-6px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:30px;letter-spacing:.3em;color:#9fd8ff;background:linear-gradient(135deg,rgba(150,210,255,.18),rgba(150,210,255,.05));box-shadow:inset 0 0 0 2px rgba(160,215,255,.6),inset 0 0 40px rgba(160,215,255,.35);pointer-events:none;z-index:5}
+@keyframes vfreeze{0%{transform:translateX(-4px)}50%{transform:translateX(4px)}}
+#wordsWrap.fog .word:not(.now){filter:blur(5px);opacity:.45;transition:filter .3s,opacity .3s}
+#wordsWrap .word{transition:filter .3s,opacity .3s}
+#vsLanes.shield{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--main) 70%,transparent),0 0 20px -4px color-mix(in srgb,var(--main) 60%,transparent)}
+.rrow.shielded{animation:vshieldrow .7s ease-out}
+@keyframes vshieldrow{0%{background:color-mix(in srgb,#6aa7e0 40%,transparent)}}
+.vphoto{text-align:center;font-size:13px;color:var(--main);letter-spacing:.04em;animation:vsin .4s ease}
+/* podium */
+.vpod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:10px;max-width:420px;width:100%;margin:6px auto 0}
+.vpcol{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;animation:vpodup .6s cubic-bezier(.3,1.4,.5,1) backwards}
+@keyframes vpodup{from{opacity:0;transform:translateY(30px)}}
+.vpcol .vav{width:38px;height:38px;font-size:17px}
+.vpcol.p1 .vav{width:46px;height:46px;font-size:20px;background:var(--main);color:var(--bg);box-shadow:0 0 22px color-mix(in srgb,var(--main) 55%,transparent)}
+.vpn{font-size:13px;color:var(--text);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vpcol.me .vpn{color:var(--main)}
+.vpblock{width:100%;border-radius:12px 12px 4px 4px;background:var(--alt);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:10px;gap:2px}
+.vpblock b{font-family:var(--logo);font-size:26px;font-weight:400;color:var(--sub);line-height:1}
+.vpblock small{font-size:11px;color:var(--sub)}
+.vpcol.p1 .vpblock{height:110px;background:color-mix(in srgb,var(--main) 22%,var(--alt))}
+.vpcol.p1 .vpblock b{color:var(--main);font-size:34px}
+.vpcol.p1 .vpblock small{color:var(--text)}
+.vpcol.p2 .vpblock{height:80px}
+.vpcol.p3 .vpblock{height:58px}
+.vpcol.empty{visibility:hidden}
+.vawards{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:4px}
+.vaw{display:flex;align-items:center;gap:6px;background:var(--alt);border-radius:999px;padding:7px 13px;font-size:12px;color:var(--sub);animation:vsin .4s ease .5s backwards}
+.vaw svg{color:var(--main)}
+.vaw em{font-style:normal}
+.vaw b{font-weight:400;color:var(--text)}
+@media (prefers-reduced-motion:reduce){.vpw.ready,.vpcol,.vaw,#wordsWrap.frozen{animation:none!important}}
 @media (prefers-reduced-motion:reduce){#vs,.vslot,.vres,.vwho,.vtrophy,.vtoast,.rrow.fire,.rrow.hit,#typeView.vshit{animation:none!important}}
 /* quote */
 #qmark{display:none;font-family:var(--logo);font-size:70px;line-height:.75;height:34px;color:var(--main);opacity:.45;margin:0 0 2px -2px}
@@ -3186,6 +3229,7 @@ let lastCh = '', lastChAt = 0;
 function handleChar(ch) {
   if (page !== 'test' || phase === 'result' || app.classList.contains('unfocused')) return;
   if (vsOn() && VS.screen !== 'play') return;
+  if (vsOn() && performance.now() < VS.frozenUntil) { flashErr && flashErr(); return; }
   const now = performance.now();
   if (S.keyDelay > 0 && ch === lastCh && now - lastChAt < S.keyDelay) return;   // filter accidental double presses
   lastCh = ch; lastChAt = now;
@@ -3237,6 +3281,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Tab') {
     e.preventDefault();
     if (page !== 'test') return;
+    if (vsOn()) { if (VS.screen === 'play') vsFirePw(); return; }
     if (phase === 'result' || S.quickRestart === 'tab') { audioUnlock(); restart(); focusKb(); }
     return;
   }
@@ -3339,6 +3384,10 @@ const VS_ICO = {
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
   trophy: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/>',
   sword: '<path d="M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2"/>',
+  freeze: '<path d="M12 2v20M4.9 6l14.2 12M19.1 6L4.9 18M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5"/>',
+  fog: '<path d="M4 9h13a3 3 0 1 0-3-3M3 13h17M5 17h11a3 3 0 1 1-3 3"/>',
+  shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
+  medal: '<circle cx="12" cy="15" r="6"/><path d="M8.5 10L6 3h4l2 4 2-4h4l-2.5 7"/>',
 };
 const VS = {
   screen: 'home',       // home | lobby | localSetup | turn | play | watch | round
@@ -3572,7 +3621,7 @@ class VsRoom {
   constructor(code, pub) {
     this.code = code; this.pub = pub; this.created = Date.now();
     this.players = new Map(); this.host = null;
-    this.cfg = pub ? { kind: 'mix', rounds: 3 } : { kind: 'race', rounds: 3 };
+    this.cfg = pub ? { kind: 'mix', rounds: 3, pw: true } : { kind: 'race', rounds: 3, pw: true };
     this.phase = 'lobby'; this.round = 0; this.kind = 'race'; this.timers = {}; this.autoAt = 0;
   }
   newPlayer(id, name, wins = 0) { return { id, name, wins, ready: false, c: 0, b: 0, fin: 0, dead: 0, wpm: 0, acc: 0, inRound: false }; }
@@ -3619,7 +3668,7 @@ class VsRoom {
     switch (m.t) {
       case 'cfg':
         if (p.id !== this.host || this.phase !== 'lobby' || this.pub) return;
-        this.cfg = { kind: ['race', 'survival', 'mix'].includes(m.kind) ? m.kind : 'race', rounds: m.rounds === 1 ? 1 : 3 };
+        this.cfg = { kind: ['race', 'survival', 'mix'].includes(m.kind) ? m.kind : 'race', rounds: m.rounds === 1 ? 1 : 3, pw: m.pw !== false };
         return this.sync();
       case 'ready':
         if (this.phase !== 'lobby') return;
@@ -3649,7 +3698,19 @@ class VsRoom {
         const targets = [...this.players.values()].filter(x => x !== p && x.inRound && !x.dead);
         if (!targets.length) return;
         const to = targets[Math.floor(Math.random() * targets.length)];
+        if ((to.shieldUntil || 0) > now) { to.shieldUntil = 0; return this.all({ t: 'pw', from: p.id, to: to.id, k: 'blocked', what: 'attack' }); }
         return this.all({ t: 'atk', from: p.id, to: to.id, amt });
+      }
+      case 'pw': {
+        if (this.phase !== 'play' || !p.inRound || p.dead || p.fin || this.cfg.pw === false || !PW_INFO[m.k]) return;
+        const now = Date.now(); if (now - (p.pwAt || 0) < 900) return; p.pwAt = now; p.pwN = (p.pwN || 0) + 1;
+        if (m.k === 'shield') { p.shieldUntil = now + 8000; return this.all({ t: 'pw', from: p.id, to: p.id, k: 'shield' }); }
+        const rivals = [...this.players.values()].filter(x => x !== p && x.inRound && !x.dead && !x.fin);
+        if (!rivals.length) return;
+        // freeze and fog go to whoever is ahead (in survival, whoever has the most time)
+        const to = rivals.sort((a, b) => this.kind === 'race' ? b.c - a.c : b.b - a.b)[0];
+        if ((to.shieldUntil || 0) > now) { to.shieldUntil = 0; return this.all({ t: 'pw', from: p.id, to: to.id, k: 'blocked', what: m.k }); }
+        return this.all({ t: 'pw', from: p.id, to: to.id, k: m.k, dur: m.k === 'freeze' ? 1600 : 4500 });
       }
       case 'fin':
         if (this.phase !== 'play' || this.kind !== 'race' || !p.inRound || p.fin) return;
@@ -3675,7 +3736,7 @@ class VsRoom {
   }
   startMatch() {
     clearTimeout(this.timers.auto); this.autoAt = 0;
-    for (const p of this.players.values()) { p.wins = 0; p.ready = false; }
+    for (const p of this.players.values()) Object.assign(p, { wins: 0, ready: false, bestWpm: 0, accSum: 0, accN: 0, pwN: 0 });
     this.round = 0; this.startRound();
   }
   startRound() {
@@ -3687,9 +3748,9 @@ class VsRoom {
     this.seed = (Math.random() * 2 ** 31) | 0;
     const lead = 3200;
     this.goAt = Date.now() + lead; this.roundN = this.players.size;
-    for (const p of this.players.values()) Object.assign(p, { c: 0, b: 10, fin: 0, dead: 0, wpm: 0, acc: 0, inRound: true });
+    for (const p of this.players.values()) Object.assign(p, { c: 0, b: 10, fin: 0, dead: 0, wpm: 0, acc: 0, inRound: true, shieldUntil: 0 });
     this.sync();
-    this.all({ t: 'go', seed: this.seed, kind: this.kind, round: this.round, rounds: this.cfg.rounds, in: lead });
+    this.all({ t: 'go', seed: this.seed, kind: this.kind, round: this.round, rounds: this.cfg.rounds, in: lead, pw: this.cfg.pw !== false });
     this.timers.cap = setTimeout(() => this.endRound(), lead + (this.kind === 'race' ? 150000 : 300000));
   }
   checkEnd() {
@@ -3712,6 +3773,7 @@ class VsRoom {
       done: this.kind === 'race' ? !!p.fin : !p.dead,
     }));
     const winner = order[0]; if (winner) winner.wins++;
+    for (const p of ps) { p.bestWpm = Math.max(p.bestWpm || 0, Math.round(p.wpm)); if (p.acc) { p.accSum = (p.accSum || 0) + p.acc; p.accN = (p.accN || 0) + 1; } }
     for (const p of this.players.values()) p.inRound = false;
     const need = this.cfg.rounds === 3 ? 2 : 1;
     const champ = [...this.players.values()].find(p => p.wins >= need);
@@ -3719,7 +3781,7 @@ class VsRoom {
     const wins = Object.fromEntries([...this.players.values()].map(p => [p.id, p.wins]));
     if (over) {
       this.phase = 'over';
-      this.all({ t: 'end', round: this.round, kind: this.kind, winner: winner && winner.id, standings, wins, over: true, champ: (champ || winner || {}).id || null });
+      this.all({ t: 'end', round: this.round, kind: this.kind, winner: winner && winner.id, standings, wins, over: true, champ: (champ || winner || {}).id || null, awards: this.awards() });
     } else {
       this.phase = 'between';
       this.all({ t: 'end', round: this.round, kind: this.kind, winner: winner && winner.id, standings, wins, over: false, next: 6000 });
@@ -3734,6 +3796,15 @@ class VsRoom {
     this.all({ t: 'end', round: this.round, kind: this.kind, winner: null, standings: [], wins: Object.fromEntries([...this.players.values()].map(p => [p.id, p.wins])), over: true, champ: best ? best.id : null, forfeit: true, why: why || '' });
     this.sync();
   }
+  awards() {
+    const ps = [...this.players.values()], best = f => ps.slice().sort((a, b) => f(b) - f(a))[0];
+    const fast = best(p => p.bestWpm || 0), sharp = best(p => p.accN ? p.accSum / p.accN : 0), pw = best(p => p.pwN || 0);
+    const a = {};
+    if (fast && fast.bestWpm) a.fast = { id: fast.id, v: fast.bestWpm + ' wpm' };
+    if (sharp && sharp.accN) a.sharp = { id: sharp.id, v: Math.round(sharp.accSum / sharp.accN) + '%' };
+    if (pw && pw.pwN) a.pw = { id: pw.id, v: pw.pwN + ' used' };
+    return a;
+  }
   toLobby() {
     this.clearTimers();
     this.phase = 'lobby'; this.round = 0;
@@ -3744,7 +3815,7 @@ class VsRoom {
 }
 
 function vsGoHome() { VS.screen = 'home'; VS.busy = ''; VS.local = null; vsRender(); }
-function vsStopRun() { if (phase === 'run') { phase = 'idle'; app.classList.remove('danger'); $('wordsWrap').classList.remove('counting'); syncViews(); } }
+function vsStopRun() { VS.frozenUntil = VS.fogUntil = 0; $('wordsWrap').classList.remove('frozen', 'fog'); if (phase === 'run') { phase = 'idle'; app.classList.remove('danger'); $('wordsWrap').classList.remove('counting'); syncViews(); } }
 
 function vsMsg(m) {
   switch (m.t) {
@@ -3775,6 +3846,7 @@ function vsMsg(m) {
     }
     case 'closing': VS.closing = m.in / 1000; VS.closingT0 = performance.now(); return;
     case 'atk': vsAtk(m); return;
+    case 'pw': vsPw(m); return;
     case 'emote': { const p = VS.players.find(x => x.id === m.id); vsToast((m.id === VS.id ? 'you' : p ? p.name : '?') + ': ' + m.e, true); return; }
     case 'end': vsEnd(m); break;
     case 'pong': return;
@@ -3785,7 +3857,7 @@ function vsMsg(m) {
 /* ---- rounds ---- */
 function vsGo(m) {
   // a round starts on every device at once
-  VS.kind = m.kind; VS.round = m.round; VS.rounds = m.rounds; VS.seed = m.seed; VS.end = null; VS.closing = 0;
+  VS.pwOn = m.pw !== false; VS.kind = m.kind; VS.round = m.round; VS.rounds = m.rounds; VS.seed = m.seed; VS.end = null; VS.closing = 0;
   VS.opp = {};
   for (const p of VS.players) if (p.id !== VS.id) VS.opp[p.id] = { id: p.id, name: p.name, wins: p.wins, c: 0, b: 10, fin: 0, dead: 0 };
   vsStartRun(m.in / 1000);
@@ -3793,7 +3865,8 @@ function vsGo(m) {
 function vsStartRun(lead) {
   VS.rng = mulberry(VS.seed);
   VS.words = vsGen(VS.kind === 'race' ? 30 : 220);
-  VS.screen = 'play'; VS.mine = null; VS.charge = 0; VS.place = 0;
+  VS.screen = 'play'; VS.mine = null; VS.charge = 0; VS.place = 0; vsPwReset();
+  if (VS.local) VS.pwOn = false;
   if (sheetOpen()) closeSheet(false);
   if ($('modal').classList.contains('open')) closeModal();
   if (page !== 'test') setPage('test');
@@ -3844,6 +3917,7 @@ function vsZap(id, cls) {
   row.classList.remove('fire', 'hit'); void row.offsetWidth; row.classList.add(cls);
 }
 function vsWordDone(ok, w) {   // survival battle: every few correct words fires an attack
+  if (VS.online && ok) vsPwGain(); else if (VS.online && !ok && VS.pwCharge) { VS.pwCharge = Math.max(0, VS.pwCharge - 2); vsPwSlot(); }
   if (!VS.online || VS.kind !== 'survival' || !ok) return;
   VS.charge += w.length + 1;
   const need = 18;
@@ -3856,6 +3930,71 @@ function vsWordDone(ok, w) {   // survival battle: every few correct words fires
   const ch = $('vsCharge'); if (ch) ch.style.transform = `scaleX(${(VS.charge / need).toFixed(3)})`;
 }
 
+
+/* ---- power-ups: earned by clean words, fired with tab or a tap ---- */
+const PW_INFO = {
+  freeze: { name: 'freeze', what: 'stops the leader typing for a moment' },
+  fog: { name: 'fog', what: "blurs the leader's next words" },
+  shield: { name: 'shield', what: 'blocks the next thing thrown at you' },
+};
+const PW_NEED = 6;
+function vsPwReset() { VS.pw = null; VS.pwCharge = 0; VS.frozenUntil = 0; VS.fogUntil = 0; VS.shieldUntil = 0; VS.stretch = {}; }
+function vsPwGain() {
+  if (!VS.online || !VS.pwOn || VS.pw || phase !== 'run') return;
+  if (++VS.pwCharge < PW_NEED) return vsPwSlot();
+  VS.pwCharge = 0;
+  const r = Math.random();
+  VS.pw = r < .4 ? 'freeze' : r < .75 ? 'fog' : 'shield';
+  floatNote('power-up: ' + VS.pw + (W >= 700 ? ' · press tab' : ' · tap it'), true);
+  sfx.combo(6); haptic('LIGHT');
+  vsPwSlot();
+}
+function vsPwSlot() {
+  const b = $('vsPw'); if (!b) return;
+  const k = VS.pw;
+  b.classList.toggle('ready', !!k);
+  b.innerHTML = k ? `${vsSi(k, 15)}<b>${k}</b><kbd>${W >= 700 ? 'tab' : 'tap'}</kbd>`
+    : `<span class="vpwring" style="--p:${(VS.pwCharge / PW_NEED).toFixed(3)}"></span><span>power-up</span>`;
+  b.title = k ? PW_INFO[k].what : 'type ' + (PW_NEED - VS.pwCharge) + ' more clean words for a power-up';
+}
+function vsFirePw() {
+  if (!VS.pw || phase !== 'run' || SP.cd > 0) return;
+  vsSend({ t: 'pw', k: VS.pw });
+  VS.pwUsed = (VS.pwUsed || 0) + 1;
+  VS.pw = null; vsPwSlot();
+  sfx.combo(8); haptic('MEDIUM');
+}
+function vsPw(m) {
+  const nm = id => id === VS.id ? 'you' : (VS.opp[id] || {}).name || (VS.players.find(p => p.id === id) || {}).name || '?';
+  const now = performance.now();
+  if (m.k === 'shield') {
+    vsZap(m.from, 'shielded');
+    if (m.from === VS.id) { VS.shieldUntil = now + 8000; floatNote('shield up', true); }
+    else vsToast(nm(m.from) + ' raised a shield');
+    return;
+  }
+  if (m.k === 'blocked') {
+    vsZap(m.to, 'shielded');
+    if (m.to === VS.id) { VS.shieldUntil = 0; floatNote('your shield blocked ' + nm(m.from) + '!', true); sfx.combo(4); }
+    else if (m.from === VS.id) floatNote(nm(m.to) + "'s shield blocked it", false);
+    return;
+  }
+  vsZap(m.from, 'fire'); vsZap(m.to, 'hit');
+  if (m.to !== VS.id) { if (m.from === VS.id) floatNote(m.k + ' hit ' + nm(m.to) + '!', true); else vsToast(nm(m.from) + ' used ' + m.k + ' on ' + nm(m.to)); return; }
+  if (phase !== 'run') return;
+  if (m.k === 'freeze') { VS.frozenUntil = now + (m.dur || 1600); floatNote('frozen by ' + nm(m.from) + '!', false); sfx.hurt(); }
+  if (m.k === 'fog') { VS.fogUntil = now + (m.dur || 4500); floatNote('fogged by ' + nm(m.from) + '!', false); sfx.wave(); }
+  haptic('HEAVY');
+}
+function vsEffects() {
+  const now = performance.now(), ww = $('wordsWrap');
+  const fr = now < VS.frozenUntil, fg = now < VS.fogUntil;
+  if (ww.classList.contains('frozen') !== fr) ww.classList.toggle('frozen', fr);
+  if (ww.classList.contains('fog') !== fg) ww.classList.toggle('fog', fg);
+  if (fg) { const el = SP.els[SP.i]; if (VS.fogEl !== el) { if (VS.fogEl) VS.fogEl.classList.remove('now'); if (el) el.classList.add('now'); VS.fogEl = el; } }
+  const sh = now < VS.shieldUntil; if ($('vsLanes').classList.contains('shield') !== sh) $('vsLanes').classList.toggle('shield', sh);
+}
+
 /* ---- same device: pass the phone ---- */
 function vsLocalSetup() {
   VS.local = VS.local || { players: [vsName(), 'player 2'].map(n => ({ name: n })), kind: 'race', rounds: 3 };
@@ -3864,7 +4003,7 @@ function vsLocalSetup() {
 }
 function vsLocalStart() {
   const L = VS.local;
-  L.players = L.players.map((p, i) => ({ name: (p.name || '').trim().slice(0, 14) || 'player ' + (i + 1), wins: 0 }));
+  L.players = L.players.map((p, i) => ({ name: (p.name || '').trim().slice(0, 14) || 'player ' + (i + 1), wins: 0, bestWpm: 0, accSum: 0, accN: 0 }));
   L.round = 0; L.over = false;
   VS.rounds = L.rounds;
   vsLocalRound();
@@ -3886,6 +4025,7 @@ function vsLocalGo() {
 }
 function vsLocalDone() {
   const L = VS.local, me = L.players[L.turn], r = VS.mine;
+  me.bestWpm = Math.max(me.bestWpm || 0, Math.round(r.wpm)); me.accSum = (me.accSum || 0) + r.acc; me.accN = (me.accN || 0) + 1;
   L.res.push({ name: me.name, idx: L.turn, time: r.time, wpm: r.wpm, acc: r.acc, fin: r.fin, c: r.c, trace: SP.trace.concat([correctNow()]), btrace: SP.btrace.slice() });
   L.turn++;
   sfx.done();
@@ -3896,6 +4036,8 @@ function vsLocalDone() {
   const need = L.rounds === 3 ? 2 : 1, champ = L.players.find(p => p.wins >= need);
   VS.end = {
     local: true, round: L.round, kind: VS.kind, winner: win.idx, over: !!champ, champ: champ ? L.players.indexOf(champ) : null,
+    wins: Object.fromEntries(L.players.map((p, i) => [i, p.wins])),
+    awards: champ ? (() => { const ps = L.players.map((p, i) => ({ ...p, i })), b = f => ps.slice().sort((x, y) => f(y) - f(x))[0], f1 = b(p => p.bestWpm), f2 = b(p => p.accN ? p.accSum / p.accN : 0); return { fast: { id: f1.i, v: f1.bestWpm + ' wpm' }, sharp: { id: f2.i, v: Math.round(f2.accSum / f2.accN) + '%' } }; })() : null,
     standings: order.map((x, i) => ({ id: x.idx, name: x.name, place: i + 1, wpm: Math.round(x.wpm), acc: Math.round(x.acc), time: x.time, done: VS.kind === 'race' ? x.fin : true })),
   };
   L.over = !!champ;
@@ -3908,15 +4050,17 @@ function vsSetupLanes() {
   const rows = [{ id: VS.id || 'me', name: VS.local ? VS.youName : 'you', you: true, wins: VS.local ? VS.local.players[VS.local.turn].wins : (VS.players.find(p => p.id === VS.id) || {}).wins || 0 }]
     .concat(Object.values(VS.opp).map(o => ({ id: o.id, name: o.name, wins: o.ghost ? VS.local.players[o.ghost.idx].wins : o.wins || 0, ghost: !!o.ghost })));
   const race = VS.kind === 'race';
-  $('vsLanes').innerHTML = `<div class="vlhead"><span class="vk">${vsSi(race ? 'bolt' : 'sword', 13)}${race ? 'race' : 'survival battle'}</span><span>round ${VS.round}${VS.rounds === 3 ? ' · first to 2 wins' : ''}</span><button class="vlx" data-vsl="leave" aria-label="leave match">${vsSi('door', 14)}${VS.local ? 'quit' : 'leave'}</button></div>` +
+  $('vsLanes').innerHTML = `<div class="vlhead"><span class="vk">${vsSi(race ? 'bolt' : 'sword', 13)}${race ? 'race' : 'survival battle'}</span><span>round ${VS.round}${VS.rounds === 3 ? ' · first to 2 wins' : ''}</span>${VS.online && VS.pwOn ? '<button class="vpw" id="vsPw" data-vsl="pw"></button>' : ''}<button class="vlx" data-vsl="leave" aria-label="leave match">${vsSi('door', 14)}${VS.local ? 'quit' : 'leave'}</button></div>` +
     rows.map(r => `<div class="rrow${r.you ? ' you' : ''}${r.ghost ? ' ghost' : ''}" data-id="${esc(r.id)}"><div class="rplace">-</div><div class="rname">${esc(r.name)}</div>` +
       (race ? `<div class="rtrack">${CAR_SVG}</div>` : `<div class="vbar"><i></i></div>`) + `<div class="rfin"></div>${vsDots(r.wins, vsNeed())}</div>`).join('') +
     (!race && VS.online ? '<div class="vcharge"><span>next attack</span><div><i id="vsCharge"></i></div></div>' : '') + '<div class="vlstat" id="vsLStat"></div>';
   delete txtCache.vsLStat;
+  setTimeout(vsPwSlot, 0);
   VS.lanes = [...$('vsLanes').querySelectorAll('.rrow')].map(el => ({ el, id: el.dataset.id, you: el.classList.contains('you'), car: el.querySelector('.rcar'), bar: el.querySelector('.vbar i'), pl: el.querySelector('.rplace'), fin: el.querySelector('.rfin'), x: 0 }));
 }
 function vsFrame(dt) {
   if (!(VS.screen === 'play' || VS.screen === 'watch') || !VS.lanes) return vsTimers();
+  vsEffects();
   const race = VS.kind === 'race', total = race && SP.words && SP.words.length ? raceTotal() : 1;
   const el = SP.el, now = performance.now();
   const racers = [];
@@ -3934,6 +4078,7 @@ function vsFrame(dt) {
       } else { c = o.c; b = o.b; fin = o.fin; dead = o.dead; gone = o.gone; }
     }
     racers.push({ L, c, b, fin, dead, gone });
+    if (race && !fin && c / total > .85 && !VS.stretch[L.id] && phase === 'run' && SP.el > 2) { VS.stretch[L.id] = 1; if (!L.you) { floatNote((VS.opp[L.id] || {}).name + ' is on the final stretch!', false); sfx.tick(); } }
     if (race) {
       const tw = L.el.querySelector('.rtrack').offsetWidth, x = clamp(c / total, 0, 1) * tw;
       L.x += (x - L.x) * Math.min(1, dt * 14);
@@ -4029,10 +4174,10 @@ function vsRender() {
         : `<div class="vroom"><div><div class="vl">room code</div><div class="vcode">${esc(VS.code)}</div></div><button class="btn vcopy" data-vs="copy">${vsSi('copy', 15)}copy</button></div>
            <div class="vnote">send this code to a friend. they tap <b>versus → join</b>.</div>`}
       <div class="vslots">${slots}</div>
-      ${VS.pub ? `<div class="vcfgro">race · survival battle · race — first to 2 wins</div>`
-        : amHost ? `<div class="vcfg"><div><span>game</span>${seg('kind', [['race', 'race'], ['survival', 'survival battle'], ['mix', 'mix']], VS.cfg.kind)}</div><div><span>rounds</span>${seg('rounds', [[1, 'one round'], [3, 'best of 3']], VS.cfg.rounds)}</div></div>
+      ${VS.pub ? `<div class="vcfgro">race · survival battle · race — first to 2 wins · power-ups on</div>`
+        : amHost ? `<div class="vcfg"><div><span>game</span>${seg('kind', [['race', 'race'], ['survival', 'survival battle'], ['mix', 'mix']], VS.cfg.kind)}</div><div><span>rounds</span>${seg('rounds', [[1, 'one round'], [3, 'best of 3']], VS.cfg.rounds)}</div><div><span>power-ups</span>${seg('pwt', [[1, 'on'], [0, 'off']], VS.cfg.pw === false ? 0 : 1)}</div></div>
           <div class="vnote">${VS.cfg.kind === 'survival' ? 'your clock drains. correct words refill it and every few words <b>attacks</b> a rival. last one standing wins.' : VS.cfg.kind === 'mix' ? 'rounds switch between race and survival battle.' : 'same words for everyone. first to the finish line wins.'}</div>`
-        : `<div class="vcfgro">${VS_KIND[VS.cfg.kind]} · ${VS.cfg.rounds === 3 ? 'best of 3' : 'one round'} · the host picks</div>`}
+        : `<div class="vcfgro">${VS_KIND[VS.cfg.kind]} · ${VS.cfg.rounds === 3 ? 'best of 3' : 'one round'} · power-ups ${VS.cfg.pw === false ? 'off' : 'on'} · the host picks</div>`}
       <div class="vauto" id="vsAuto"></div>
       <div class="vacts">
         ${!VS.pub && amHost ? `<button class="vbig" data-vs="start"${n < 2 ? ' disabled' : ''}>start match<small>${n < 2 ? 'needs 2 players' : n + ' players'}</small></button>` : ''}
@@ -4062,9 +4207,24 @@ function vsRender() {
     const e = VS.end, local = !!e.local;
     const nameOf = id => local ? VS.local.players[id].name : id === VS.id ? 'you' : ((VS.players.find(p => p.id === id) || {}).name || 'someone');
     const winsOf = id => local ? VS.local.players[id].wins : (e.wins && e.wins[id]) || 0;
+    if (e.over) VS.pwUsed = 0;
+    const st = e.standings || [];
+    const photo = e.kind === 'race' && st[1] && st[0].done && st[1].done && st[1].time - st[0].time < .35;
+    const sub = photo ? `<div class="vphoto">photo finish! won by ${((st[1].time - st[0].time) * 1000 | 0)} ms</div>` : '';
+    let podium = '';
+    if (e.over && e.wins) {
+      const ids = Object.keys(e.wins).map(k => local ? +k : k);
+      const placeOf = id => { const r = st.find(x => String(x.id) === String(id)); return r ? r.place : 9; };
+      const top = ids.sort((a, b) => (e.wins[b] - e.wins[a]) || (placeOf(a) - placeOf(b))).slice(0, 3);
+      const order = [top[1], top[0], top[2]];
+      podium = `<div class="vpod">${order.map((id, k) => id == null ? '<div class="vpcol empty"></div>' : `<div class="vpcol p${[2, 1, 3][k]}${!local && id === VS.id ? ' me' : ''}" style="animation-delay:${[.25, .05, .4][k]}s"><i class="vav">${esc(((local ? nameOf(id) : id === VS.id ? vsName() : nameOf(id)) || '?')[0])}</i><span class="vpn">${esc(nameOf(id))}</span><div class="vpblock"><b>${[2, 1, 3][k]}</b><small>${e.wins[id] || 0} win${e.wins[id] === 1 ? '' : 's'}</small></div></div>`).join('')}</div>`;
+      const aw = e.awards || {}, AW = [['fast', 'fastest'], ['sharp', 'sharpest'], ['pw', 'power-up king']];
+      const chips = AW.filter(([k]) => aw[k]).map(([k, label]) => `<span class="vaw">${vsSi('medal', 14)}<em>${label}</em><b>${esc(nameOf(aw[k].id))}</b><small>${esc(aw[k].v)}</small></span>`).join('');
+      if (chips) podium += `<div class="vawards">${chips}</div>`;
+    }
     const head = e.over
-      ? `<div class="vtrophy">${vsSi('trophy', 30)}</div><div class="vwin">${e.champ === VS.id && !local ? 'you win the match!' : esc(nameOf(e.champ)) + ' wins the match!'}</div>`
-      : `<div class="vl">round ${e.round} · ${e.kind === 'race' ? 'race' : 'survival battle'}</div><div class="vwin">${e.winner === VS.id && !local ? 'you win the round!' : esc(nameOf(e.winner)) + ' wins the round'}</div>`;
+      ? `<div class="vtrophy">${vsSi('trophy', 30)}</div><div class="vwin">${e.champ === VS.id && !local ? 'you win the match!' : esc(nameOf(e.champ)) + ' wins the match!'}</div>${sub}${podium}`
+      : `<div class="vl">round ${e.round} · ${e.kind === 'race' ? 'race' : 'survival battle'}</div><div class="vwin">${e.winner === VS.id && !local ? 'you win the round!' : esc(nameOf(e.winner)) + ' wins the round'}</div>${sub}`;
     const rows = (e.standings || []).map(r => `<div class="vres${!local && r.id === VS.id ? ' me' : ''}${r.place === 1 ? ' first' : ''}"><span class="vp">${ordinal(r.place)}</span><span class="vn">${esc(local ? r.name : r.id === VS.id ? 'you' : r.name)}</span>
       <span class="vt">${e.kind === 'race' ? (r.done ? r.time.toFixed(1) + 's' : 'dnf') : Math.round(r.time) + 's'}</span><span class="vw">${r.wpm} wpm</span><span class="va">${r.acc}%</span>${vsDots(winsOf(r.id), vsNeed())}</div>`).join('');
     h = `<div class="vround">${head}<div class="vtable">${rows || `<div class="vnote">${esc(e.why || 'the other players left')}, so the match ended early.</div>`}</div>
@@ -4096,8 +4256,9 @@ $('vs').addEventListener('click', e => {
     case 'home': vsClose(); VS.online = false; return vsGoHome();
     case 'leave': return vsLeave();
     case 'copy': { const t = VS.code; try { navigator.clipboard.writeText(t); toast('room code copied'); } catch (err) { toast(t); } return; }
-    case 'kind': return vsSend({ t: 'cfg', kind: v, rounds: VS.cfg.rounds });
-    case 'rounds': return vsSend({ t: 'cfg', kind: VS.cfg.kind, rounds: +v });
+    case 'kind': return vsSend({ t: 'cfg', kind: v, rounds: VS.cfg.rounds, pw: VS.cfg.pw !== false });
+    case 'rounds': return vsSend({ t: 'cfg', kind: VS.cfg.kind, rounds: +v, pw: VS.cfg.pw !== false });
+    case 'pwt': return vsSend({ t: 'cfg', kind: VS.cfg.kind, rounds: VS.cfg.rounds, pw: v === '1' });
     case 'start': focusKb(); return vsSend({ t: 'start' });
     case 'ready': { const me = VS.players.find(p => p.id === VS.id); focusKb(); return vsSend({ t: 'ready', v: !(me && me.ready) }); }
     case 'emote': return vsSend({ t: 'emote', e: +v });
@@ -4114,7 +4275,8 @@ $('vs').addEventListener('click', e => {
   }
 });
 $('vsLanes').addEventListener('click', e => {
-  if (!e.target.closest('[data-vsl]')) return;
+  const t = e.target.closest('[data-vsl]'); if (!t) return;
+  if (t.dataset.vsl === 'pw') { vsFirePw(); focusKb(); return; }
   if (VS.local) { vsStopRun(); return vsGoHome(); }
   vsLeave();
 });
