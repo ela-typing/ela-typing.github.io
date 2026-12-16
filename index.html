@@ -189,6 +189,46 @@
 .rgt span{font-family:var(--font);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;background:var(--h);color:#fff;padding:3px 9px;border-radius:999px}
 #app.peek[data-phase="run"] #gHud,#app.peek[data-phase="run"] #aHud{top:calc(env(safe-area-inset-top) + 74px)}
 #gHud,#aHud{transition:opacity .35s ease,top .25s ease}
+/* ===== teacher page + classroom mode ===== */
+#app.classroom nav.icons [data-page="shop"],#app.classroom #coinChip{display:none}
+.tlink{cursor:pointer;color:var(--sub);background:none;border:1px solid color-mix(in srgb,var(--sub) 35%,transparent)}
+@media (hover:hover){.tlink:hover{color:var(--text)}}
+@media (max-width:700px){#foot .tlink{display:none}}
+.tpset{display:flex;width:100%;justify-content:space-between;align-items:center;background:var(--alt);color:var(--text);border-radius:12px;padding:13px 16px;margin:0 0 14px;font-size:14px;text-align:left}
+.tp{max-width:760px;margin:0 auto;padding:0 2px;color:var(--text)}
+.tph{background:linear-gradient(135deg,color-mix(in srgb,var(--main) 18%,var(--alt)),var(--alt));border-radius:20px;padding:22px 22px 20px;margin:6px 0 16px}
+.tpk{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--main);font-weight:700}
+.tph h1{font-family:var(--logo);font-size:clamp(26px,6vw,36px);font-weight:500;margin:6px 0 8px;letter-spacing:-.01em;line-height:1.1}
+.tph p,.tpp,.tpbox p,.tpln p{font-size:14px;line-height:1.6;color:var(--sub);margin:0}
+.tp h2{font-size:18px;font-weight:600;margin:26px 0 10px;color:var(--text)}
+.tpg{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.tpc{background:var(--alt);border-radius:14px;padding:14px 15px;display:flex;flex-direction:column;gap:5px}
+.tpc b{font-size:14.5px;font-weight:600}
+.tpc span{font-size:13px;line-height:1.5;color:var(--sub)}
+.tpt{background:var(--alt);border-radius:14px;overflow:auto}
+.tpt table{width:100%;border-collapse:collapse;font-size:13.5px}
+.tpt th{text-align:left;color:var(--sub);font-weight:500;font-size:11.5px;letter-spacing:.06em;padding:10px 14px;border-bottom:1px solid color-mix(in srgb,var(--sub) 25%,transparent)}
+.tpt td{padding:8px 14px;border-bottom:1px solid color-mix(in srgb,var(--sub) 12%,transparent)}
+.tpt td:first-child{color:var(--main);width:36px}
+.tpt tr:last-child td{border-bottom:0}
+.tpbox{background:var(--alt);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px;border:2px solid transparent}
+.tpbox.on{border-color:color-mix(in srgb,#7bd65a 60%,transparent)}
+.tpst{display:flex;align-items:center;gap:10px;font-size:15px}
+.tpst i{width:10px;height:10px;border-radius:50%;background:var(--sub)}
+.tpbox.on .tpst i{background:#7bd65a;box-shadow:0 0 10px #7bd65a}
+.tpbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.tpln{border-top:1px solid color-mix(in srgb,var(--sub) 20%,transparent);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.tprow{display:flex;gap:8px}
+.tpin{flex:1;min-width:0;background:var(--bg);border:1.5px solid color-mix(in srgb,var(--sub) 30%,transparent);border-radius:10px;color:var(--text);font:inherit;font-size:16px;padding:10px 12px;outline:0}
+.tpin:focus{border-color:var(--main)}
+.tpurl{font-size:12.5px;color:var(--main);background:var(--bg);border-radius:10px;padding:10px 12px;word-break:break-all;user-select:all;-webkit-user-select:all}
+.tpnote{font-size:12px!important}
+.tpu{margin:0;padding:0 0 0 18px;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.55;color:var(--sub)}
+.tpu b{color:var(--text);font-weight:600}
+.tpm{font-size:14px;color:var(--sub);margin:0 0 10px}
+#modal .tpin{width:100%}
+.tph p{color:color-mix(in srgb,var(--text) 78%,transparent)}
+.tpt td:last-child{white-space:nowrap}
 
 /*MG_CSS_END*/
 </style>
@@ -893,7 +933,7 @@ kbd{font:inherit;font-size:11px;background:var(--sub);color:var(--bg);padding:1p
 @keyframes pageIn{from{opacity:0;transform:translateY(10px)}}
 #testView{animation:pageIn .3s cubic-bezier(.2,.8,.2,1)}
 .page{animation:pageIn .3s cubic-bezier(.2,.8,.2,1);flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;width:100%;max-width:1000px;margin:14px auto 0;padding:4px 2px 60px;user-select:text;-webkit-user-select:text}
-#app:not([data-page="settings"]) #settingsPage,#app:not([data-page="stats"]) #statsPage,#app:not([data-page="themes"]) #themesPage,#app:not([data-page="shop"]) #shopPage{display:none}
+#app:not([data-page="settings"]) #settingsPage,#app:not([data-page="stats"]) #statsPage,#app:not([data-page="themes"]) #themesPage,#app:not([data-page="shop"]) #shopPage,#app:not([data-page="teachers"]) #teachPage{display:none}
 .ptitle{font-size:28px;color:var(--sub);margin:6px 0 16px}
 .ssearch,.sinput,textarea.sinput{width:100%;background:var(--alt);border:0;border-radius:8px;padding:12px 14px;color:var(--text);font:inherit;font-size:14px;outline:none;-webkit-user-select:text;user-select:text}
 .ssearch::placeholder,.sinput::placeholder{color:var(--sub)}
@@ -1054,12 +1094,14 @@ input[type=range]{width:100%;accent-color:var(--main)}
     <section id="statsPage" class="page"></section>
     <section id="themesPage" class="page"></section>
     <section id="shopPage" class="page"></section>
+    <section id="teachPage" class="page"></section>
 
     <footer id="foot" class="chrome">
       <div class="hints"><span><kbd>tab</kbd>restart</span><span><kbd>esc</kbd>back</span><span><kbd>ctrl</kbd><kbd>+</kbd>zoom</span></div>
       <span id="lvChip" class="lvchip"></span>
       <button id="coinChip" class="coinchip" aria-label="coins, open the shop"></button>
       <span id="footBest" class="fpill"></span>
+      <button id="teachBtn" class="fpill tlink" aria-label="information for teachers">for teachers</button>
     </footer>
   </div>
 
@@ -1418,6 +1460,7 @@ function loadSave() {
       const obj = x => x && typeof x === 'object' && !Array.isArray(x) ? x : {};
       o.mg = obj(o.mg); o.fish = obj(o.fish); o.story = obj(o.story);
       o.favs = Array.isArray(o.favs) ? o.favs.filter(x => typeof x === 'string').slice(0, 40) : [];
+      o.classroom = o.classroom && typeof o.classroom === 'object' ? { on: !!o.classroom.on, lock: typeof o.classroom.lock === 'string' ? o.classroom.lock : '' } : { on: false, lock: '' };
       o.pet = o.pet && typeof o.pet === 'object' && typeof o.pet.name === 'string' ? o.pet : null;
     } else {   // migrate from earlier versions
       if (s.wpmBy) for (const d in s.wpmBy) if (+s.wpmBy[d]) o.pbs['time ' + d] = { wpm: +s.wpmBy[d], acc: 0, d: Date.now() };
@@ -3240,6 +3283,7 @@ function openSheet() { if (notType() && phase === 'run') paused = true; $('libQ'
 function closeSheet(refocus) { try { $('libQ').blur(); } catch (e) {} $('sheet').classList.remove('open'); app.classList.remove('sheetopen'); if (refocus !== false) focusKb(); }
 const sheetOpen = () => $('sheet').classList.contains('open');
 function pickMode(m) {
+  if (!modeAllowed(m)) { toast('that mode is off in classroom mode'); return; }
   audioUnlock(); sfx.key();
   save.seen = save.seen || {}; save.seen[m] = 1;
   closeSheet(false);
@@ -5597,21 +5641,22 @@ function libCard(k, i) {
 function buildSheet() {
   const q = ($('libQ').value || '').trim().toLowerCase();
   const cats = ['learn', 'speed', 'action', 'puzzle', 'challenge', 'chill', 'multi'];
-  $('libChips').innerHTML = ['all', ...(save.favs.length ? ['fav'] : []), ...cats].map(c => `<button data-libcat="${c}" class="${libCat === c ? 'on' : ''}" style="--h:${c === 'all' ? 'var(--main)' : CATS[c].c}">${c === 'all' ? 'all games' : CATS[c].n}</button>`).join('');
+  $('libChips').innerHTML = ['all', ...(save.favs.length ? ['fav'] : []), ...cats.filter(c => LIB_ORDER.some(k => modeAllowed(k) && (MODE_META[k] || [])[0] === c))].map(c => `<button data-libcat="${c}" class="${libCat === c ? 'on' : ''}" style="--h:${c === 'all' ? 'var(--main)' : CATS[c].c}">${c === 'all' ? 'all games' : CATS[c].n}</button>`).join('');
   let h = '', i = 0;
+  const order = LIB_ORDER.filter(modeAllowed);
   const match = k => { const [cat] = MODE_META[k] || ['speed']; return !q || (modeName(k) + ' ' + MODES[k].d + ' ' + CATS[cat].n + ' ' + k).toLowerCase().includes(q); };
   const sec = (title, col, keys, sub) => { if (!keys.length) return; h += `<div class="lsec"><div class="lsh" style="--h:${col}"><b>${title}</b><span>${sub || keys.length + (keys.length === 1 ? ' game' : ' games')}</span></div><div class="lgrid">${keys.map(k => libCard(k, i++)).join('')}</div></div>`; };
   if (q) {
-    const ks = LIB_ORDER.filter(match);
+    const ks = order.filter(match);
     if (ks.length) sec('results', 'var(--main)', ks); else h = `<div class="lempty">no games match “${esc(q)}”</div>`;
   } else {
-    const favs = save.favs.filter(k => MODES[k]);
-    if (libCat === 'all') { const dg = dailyGame(), D = GAMES[dg]; h += `<div class="lhero" style="--h:${CATS[D.cat].c}"><button class="lhmain" data-mode-pick="${dg}"><div class="lhart">${cardArt(dg)}</div><div class="lhtx"><span>game of the day</span><b>${esc(D.n)}</b><em>double coins until midnight</em></div><span class="lhgo">play</span></button><button class="lsurp" data-surprise><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor"/></svg><b>surprise me</b><span>random game</span></button></div>`; }
+    const favs = save.favs.filter(k => MODES[k] && modeAllowed(k));
+    if (libCat === 'all' && !classOn()) { const dg = dailyGame(), D = GAMES[dg]; h += `<div class="lhero" style="--h:${CATS[D.cat].c}"><button class="lhmain" data-mode-pick="${dg}"><div class="lhart">${cardArt(dg)}</div><div class="lhtx"><span>game of the day</span><b>${esc(D.n)}</b><em>double coins until midnight</em></div><span class="lhgo">play</span></button><button class="lsurp" data-surprise><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor"/></svg><b>surprise me</b><span>random game</span></button></div>`; }
     if ((libCat === 'all' || libCat === 'fav') && favs.length) sec('favorites', CATS.fav.c, favs);
-    if (libCat !== 'fav') for (const c of cats) if (libCat === 'all' || libCat === c) sec(CATS[c].n, CATS[c].c, LIB_ORDER.filter(k => (MODE_META[k] || [])[0] === c));
+    if (libCat !== 'fav') for (const c of cats) if (libCat === 'all' || libCat === c) sec(CATS[c].n, CATS[c].c, order.filter(k => (MODE_META[k] || [])[0] === c));
   }
   $('mgrid').innerHTML = h;
-  $('libCount').innerHTML = LIB_ORDER.length + ' ways to play · <b class="lstar">★ ' + totalStars() + '/' + Object.keys(GAMES).length * 3 + '</b> stars';
+  $('libCount').innerHTML = classOn() ? 'classroom mode · ' + order.length + ' learning modes' : LIB_ORDER.length + ' ways to play · <b class="lstar">★ ' + totalStars() + '/' + Object.keys(GAMES).length * 3 + '</b> stars';
 }
 $('libChips').addEventListener('click', e => { const b = e.target.closest('[data-libcat]'); if (!b) return; libCat = b.dataset.libcat; sfx.key('a'); buildSheet(); $('libBody').scrollTop = 0; const on = $('libChips').querySelector('.on'); if (on) on.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: 'smooth' }); });
 $('libQ').addEventListener('input', () => buildSheet());
@@ -5633,6 +5678,104 @@ $('mgrid').addEventListener('click', e => {
   if (e.target.closest('[data-surprise]')) { e.stopPropagation(); const ks = Object.keys(GAMES).filter(k => k !== S.mode); const k = pick(ks); [0, 4, 7, 12].forEach((s, i) => tone(440 * Math.pow(2, s / 12), .08, 'square', .025, 1, i * .05)); pickMode(k); toast('surprise! ' + GAMES[k].n); return; }
   const c = e.target.closest('[data-mode-pick]'); if (c) pickMode(c.dataset.modePick);
 }, true);
+
+/* =================== classroom mode + teacher page =================== */
+const CLASS_OK = new Set(['learn', 'practice', 'time', 'words', 'quote', 'daily', 'custom', 'zen', 'blind', 'ladder', 'spell']);
+const classOn = () => !!(save.classroom && save.classroom.on);
+const modeAllowed = m => !classOn() || CLASS_OK.has(m);
+function codeHash(s) { let h = 5381; for (const c of String(s).trim().toLowerCase()) h = ((h << 5) + h + c.charCodeAt(0)) >>> 0; return h.toString(36); }
+function setClassroom(on, lock) {
+  save.classroom = on ? { on: true, lock: lock || '' } : { on: false, lock: '' };
+  persist(); syncClassroom();
+  if (on && !CLASS_OK.has(S.mode)) { S.mode = 'learn'; afterCfg(); }
+}
+function syncClassroom() { app.classList.toggle('classroom', classOn()); }
+function classroomFromUrl() {
+  try {
+    const q = new URLSearchParams(location.search);
+    if (q.get('classroom') === 'on') {
+      setClassroom(true, q.get('lock') || '');
+      if (!CLASS_OK.has(S.mode)) S.mode = 'learn';
+      history.replaceState(null, '', location.pathname + location.hash);
+      setTimeout(() => toast('classroom mode is on'), 600);
+    }
+  } catch (e) {}
+}
+function classroomOff() {
+  const lock = save.classroom && save.classroom.lock;
+  if (!lock) { setClassroom(false); toast('classroom mode is off'); buildTeach(); return; }
+  openModal('turn off classroom mode', `<p class="tpm">ask your teacher to type the classroom code.</p><input id="tpCode" class="tpin" type="password" inputmode="text" autocomplete="off" placeholder="classroom code">`, () => {
+    if (codeHash($('tpCode').value) === lock) { setClassroom(false); toast('classroom mode is off'); buildTeach(); }
+    else toast('that code is not right');
+  }, 'turn off');
+  setTimeout(() => { try { $('tpCode').focus(); } catch (e) {} }, 80);
+}
+function teachLink() {
+  const code = ($('tpNewCode') || {}).value || '';
+  const u = location.origin + location.pathname + '?classroom=on' + (code.trim() ? '&lock=' + codeHash(code) : '');
+  return u;
+}
+function buildTeach() {
+  const rows = LESSONS.map((l, i) => `<tr><td>${i + 1}</td><td>${esc(l[1])}</td><td>${esc(l[0])}</td><td>${l[4]} wpm</td></tr>`).join('');
+  const on = classOn();
+  $('teachPage').innerHTML = `<div class="tp">
+  <div class="tph"><div class="tpk">for teachers</div><h1>keyfall teaches touch typing</h1>
+    <p>a free typing trainer that runs in the browser. there are no accounts, no ads and nothing to download. students learn where each finger goes, build accuracy first, then build speed.</p></div>
+
+  <div class="tpg">
+    <div class="tpc"><b>17 step-by-step lessons</b><span>home row first, then the top row, bottom row, capitals, punctuation and numbers. a lesson is passed at its speed goal with at least 90% accuracy.</span></div>
+    <div class="tpc"><b>finger guide</b><span>an on-screen keyboard colors every key by the finger that should press it and lights up the next key to type.</span></div>
+    <div class="tpc"><b>speed and accuracy tests</b><span>timed tests and word-count tests report words per minute, accuracy and consistency, with a chart of every test.</span></div>
+    <div class="tpc"><b>practice for weak keys</b><span>practice mode builds drills from the keys and words each student misses most.</span></div>
+    <div class="tpc"><b>spelling bee</b><span>everyday words are read out loud and students type the spelling.</span></div>
+    <div class="tpc"><b>progress tracking</b><span>the stats page shows personal bests, recent tests and lesson stars. progress is saved in the browser on that device.</span></div>
+  </div>
+
+  <h2>the lessons</h2>
+  <div class="tpt"><table><thead><tr><th>#</th><th>keys</th><th>section</th><th>goal</th></tr></thead><tbody>${rows}</tbody></table></div>
+
+  <h2>classroom mode</h2>
+  <div class="tpbox${on ? ' on' : ''}">
+    <div class="tpst"><i></i><b>classroom mode is ${on ? 'on' : 'off'} on this device</b></div>
+    <p>classroom mode keeps students on learning. it shows only the lessons, practice, typing tests, blind mode, speed ladder and spelling bee. it hides the arcade, the mini-games, online multiplayer and the shop.</p>
+    <div class="tpbtns">${on ? '<button class="btn on" data-tp="off">turn off on this device</button>' : '<button class="btn on" data-tp="on">turn on for this device</button>'}</div>
+    <div class="tpln">
+      <b>share a classroom link</b>
+      <p>students who open this link get classroom mode turned on. add a classroom code if you want turning it off to need the code.</p>
+      <div class="tprow"><input id="tpNewCode" class="tpin" type="text" autocomplete="off" placeholder="classroom code (optional)"><button class="btn" data-tp="copy">copy link</button></div>
+      <div class="tpurl" id="tpUrl">${esc(teachLink())}</div>
+      <p class="tpnote">this is a light lock meant to keep students focused. it is not a security control, and a student who clears the browser data can reset it.</p>
+    </div>
+  </div>
+
+  <h2>ideas for class</h2>
+  <ul class="tpu">
+    <li><b>5 minute warm up:</b> one lesson at the start of class.</li>
+    <li><b>weekly check in:</b> a 1 minute timed test, and students record their wpm and accuracy.</li>
+    <li><b>fix weak spots:</b> practice mode after a test drills the keys that were missed.</li>
+    <li><b>spelling:</b> a spelling bee round with headphones.</li>
+  </ul>
+
+  <h2>privacy</h2>
+  <p class="tpp">keyfall has no sign-ups and collects no names, emails or grades. progress and settings stay in the browser on the device. the only part that talks to a server is online multiplayer, which shares a nickname the student types and race progress while a match is running. classroom mode turns online multiplayer off.</p>
+
+  <h2>allowing the site</h2>
+  <p class="tpp">if your school uses a web filter, your filter admin can add <b>${esc(location.host || 'ela-typing.github.io')}</b> to the allowed list.</p>
+  <div class="tpbtns"><button class="btn" data-tp="lessons">open the lessons</button></div>
+  </div>`;
+}
+$('teachPage').addEventListener('click', e => {
+  const b = e.target.closest('[data-tp]'); if (!b) return;
+  const a = b.dataset.tp; audioUnlock(); sfx.key();
+  if (a === 'on') { setClassroom(true, ''); toast('classroom mode is on'); buildTeach(); }
+  if (a === 'off') classroomOff();
+  if (a === 'copy') { const u = teachLink(); $('tpUrl').textContent = u; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast('link copied'), () => toast('select the link to copy it')); }
+  if (a === 'lessons') { S.mode = 'learn'; afterCfg(); setPage('test'); }
+});
+$('teachPage').addEventListener('input', e => { if (e.target.id === 'tpNewCode') $('tpUrl').textContent = teachLink(); });
+function hashPage() { if (location.hash === '#teachers') setPage('teachers'); }
+window.addEventListener('hashchange', hashPage);
+$('settingsPage').addEventListener('click', e => { if (e.target.closest('[data-page-go="teachers"]')) { audioUnlock(); setPage('teachers'); } });
 
 /*MG_JS_END*/
 
@@ -5731,7 +5874,7 @@ const SETTINGS = [
   { act: 1, n: 'reset stats', d: 'Deletes your test history, personal bests, key stats, missed words, level, achievements and ghosts. This cannot be undone.', btns: [['resetH', 'reset stats', 1]] },
 ];
 function buildSettings() {
-  let h = `<div class="ptitle">settings</div><input class="ssearch" id="sSearch" type="search" placeholder="search settings…" autocomplete="off">
+  let h = `<div class="ptitle">settings</div><button class="tpset" data-page-go="teachers">for teachers · classroom mode${classOn() ? ' (on)' : ''} ›</button><input class="ssearch" id="sSearch" type="search" placeholder="search settings…" autocomplete="off">
     <div class="sjump">${SETTINGS.filter(s => s.sec).map(s => `<button data-jump="${s.sec}">${s.sec}</button>`).join('')}</div>`;
   for (const s of SETTINGS) {
     if (s.sec) { h += `<div class="ssec" id="sec-${s.sec.replace(/\s/g, '')}" data-sec="${s.sec}">${s.sec}</div>`; continue; }
@@ -6386,6 +6529,8 @@ function setPage(p) {
   if (p === 'settings') buildSettings();
   if (p === 'stats') buildStats();
   if (p === 'themes') buildThemes();
+  if (p === 'teachers') { buildTeach(); try { history.replaceState(null, '', location.pathname + location.search + '#teachers'); } catch (e) {} }
+  else if (location.hash === '#teachers') { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
   if (p === 'shop') { buildShop(); document.querySelector('nav.icons [data-page="shop"]').classList.remove('dot'); }
   if (p !== 'test') { try { inp.blur(); } catch (e) {} app.classList.remove('unfocused'); }
   syncViews(); syncConfig();
@@ -7482,6 +7627,9 @@ function survGrow() { return vsOn() ? 1 : SURV[S.survivalLvl].grow; }
 /* =================== boot =================== */
 $('coinChip').innerHTML = COIN_SVG + '<b data-v="0">0</b>';
 $('coinChip').addEventListener('click', () => { audioUnlock(); setPage('shop'); });
+$('teachBtn').addEventListener('click', () => { audioUnlock(); setPage('teachers'); });
+classroomFromUrl(); syncClassroom();
+if (classOn() && !CLASS_OK.has(S.mode)) S.mode = 'learn';
 applySettings(true);
 syncCoins(false);
 if (dailyGift(false)) document.querySelector('nav.icons [data-page="shop"]').classList.add('dot');
@@ -7492,6 +7640,7 @@ syncConfig();
 if (vsOn()) vsRender();
 app.classList.add('unfocused');
 focusKb();
+hashPage();
 if (document.fonts && document.fonts.load) document.fonts.load('400 20px "Roboto Mono"').then(() => { resize(); applySettings(); }).catch(() => {});
 requestAnimationFrame(t => { last = t; frame(t); });
 </script>
