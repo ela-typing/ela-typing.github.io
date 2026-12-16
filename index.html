@@ -138,6 +138,50 @@
 .fbn{font-size:13px;color:var(--text)}
 .fbr{font-size:10.5px;color:var(--r);letter-spacing:.06em;text-transform:uppercase}
 .fbs{font-size:10.5px;color:var(--sub)}
+/* ===== fun pack ===== */
+#gScore.bump{animation:gBump .28s cubic-bezier(.34,1.56,.64,1)}
+@keyframes gBump{40%{transform:scale(1.18)}}
+#gScore{transform-origin:left center}
+#gCombo .fm{display:inline-block;width:46px;height:5px;border-radius:3px;background:color-mix(in srgb,var(--sub) 30%,transparent);vertical-align:middle;margin-left:6px;overflow:hidden}
+#gCombo .fm i{display:block;height:100%;background:linear-gradient(90deg,#ffd23f,#ff4dc4);border-radius:3px;transition:width .2s ease}
+#gCombo .fv{background:linear-gradient(90deg,#ff4d6d,#ffd23f,#7bd65a,#4fd1ff,#c77dff);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800;letter-spacing:.04em;animation:fvP .5s ease-in-out infinite alternate}
+@keyframes fvP{to{filter:brightness(1.4)}}
+.rstars{display:flex;justify-content:center;align-items:flex-end;gap:12px;margin:0 0 10px}
+.rstars i{width:40px;height:38px;background:color-mix(in srgb,var(--sub) 28%,transparent);clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.rstars i:nth-child(2){width:52px;height:50px;margin-bottom:8px}
+.rstars i.on{background:#ffd23f;animation:starPop .55s cubic-bezier(.34,1.56,.64,1) both;animation-delay:var(--d)}
+.rstars i.on.new{background:linear-gradient(135deg,#fff6c2,#ffd23f 45%,#ff9a1a)}
+@keyframes starPop{0%{transform:scale(0) rotate(-60deg);background:color-mix(in srgb,var(--sub) 28%,transparent)}60%{transform:scale(1.35) rotate(8deg)}100%{transform:none}}
+.gst{position:absolute;left:8px;bottom:7px;display:flex;gap:2px;background:rgba(0,0,0,.42);padding:4px 6px;border-radius:999px}
+.gst i,.giStars i{width:12px;height:12px;background:rgba(255,255,255,.35);clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.gst i.on{background:#ffd23f}
+.gnew.gday{background:linear-gradient(90deg,#ffd23f,#ff9a1a);color:#3a2200}
+.lstar{color:#ffb000;font-weight:600}
+.lhero{display:flex;gap:10px;margin-top:6px}
+.lhmain{flex:1;min-width:0;display:flex;align-items:center;gap:14px;background:linear-gradient(120deg,color-mix(in srgb,var(--h) 30%,var(--alt)),var(--alt));border-radius:18px;padding:10px;text-align:left;position:relative;overflow:hidden;transition:transform .15s cubic-bezier(.34,1.56,.64,1)}
+.lhmain:active,.lsurp:active{transform:scale(.97)}
+.lhmain::after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.12) 50%,transparent 60%);transform:translateX(-100%);animation:shine 3.5s ease-in-out infinite}
+@keyframes shine{60%,100%{transform:translateX(100%)}}
+.lhart{width:120px;height:64px;border-radius:12px;overflow:hidden;flex:none}
+.lhart img{width:100%;height:100%;object-fit:cover}
+.lhtx{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.lhtx span{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#ffb000;font-weight:700}
+.lhtx b{font-size:18px;color:var(--text);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lhtx em{font-style:normal;font-size:12px;color:var(--sub)}
+.lhgo{background:var(--main);color:var(--bg);border-radius:999px;padding:9px 18px;font-size:14px;font-weight:600;flex:none;margin-right:4px}
+.lsurp{flex:none;width:118px;border-radius:18px;background:var(--alt);color:var(--main);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;transition:transform .15s cubic-bezier(.34,1.56,.64,1)}
+.lsurp b{font-size:13px;color:var(--text);font-weight:600}
+.lsurp span{font-size:10.5px;color:var(--sub)}
+@media (hover:hover){.lsurp:hover svg{animation:dice .5s ease}}
+@keyframes dice{50%{transform:rotate(180deg) scale(1.2)}100%{transform:rotate(360deg)}}
+.giStars{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;width:100%}
+.giStars span{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--sub);background:var(--alt);border-radius:999px;padding:5px 10px}
+.giStars span i{width:14px;height:14px;background:color-mix(in srgb,var(--sub) 40%,transparent);flex:none}
+.giStars span:nth-child(2) i{box-shadow:none}
+.giStars span.on{color:var(--text)}
+.giStars span.on i{background:#ffd23f}
+.giDay{width:100%;font-size:12px;font-weight:700;color:#3a2200;background:linear-gradient(90deg,#ffd23f,#ff9a1a);border-radius:999px;padding:6px 12px}
+@media (max-width:640px){.lhart{width:84px;height:54px}.lhtx b{font-size:15.5px}.lhgo{display:none}.lsurp{width:84px}.lsurp span{display:none}}
 
 /*MG_CSS_END*/
 </style>
@@ -1058,6 +1102,7 @@ input[type=range]{width:100%;accent-color:var(--main)}
 
   <section id="result" class="zoomable">
     <div class="res">
+      <div id="rStars" class="rstars hide"></div>
       <div class="big">
         <div><div class="bl" id="rLbl1">wpm</div><div class="bv" id="rVal1">0</div><div class="pb" id="rPb"></div></div>
         <div><div class="bl">acc</div><div class="bv" id="rVal2">0%</div></div>
@@ -2846,7 +2891,9 @@ function progress(c) {
     let ok = false; try { ok = !!a[4](c); } catch (e) {}
     if (ok) { save.ach[a[0]] = Date.now(); const b = ACH_XP[a[3]]; save.xp += b; xp += b; notes.push(['achievement', a[1], b]); }
   }
-  const coins = Math.max(1, Math.round(xp / 3));
+  let coins = Math.max(1, Math.round(xp / 3));
+  if (c.daily) { coins *= 2; notes.push(['game of the day', 'double coins', 0]); }
+  if (c.coinBonus) { coins += c.coinBonus; notes.push(['stars', c.newStars + ' new star' + (c.newStars > 1 ? 's' : '') + ' · +' + c.coinBonus + ' coins', 0]); }
   save.coins = (save.coins | 0) + coins;
   persist();
   return { before, after: save.xp, gained: xp, notes, coins };
@@ -2857,7 +2904,7 @@ function renderXp(pr) {
   if (pr.coins) setTimeout(() => { syncCoins(true); sfx.coin(); }, 500);
   box.innerHTML = `<div class="xprow"><span class="xpg">+${fmt(pr.gained)} xp</span><span class="xpc">${COIN_SVG}+${fmt(pr.coins || 0)}</span><span class="xpl" id="xpLv">level ${A.lv}</span></div>
     <div class="xpbar"><i id="xpFill" style="width:${A.frac * 100}%"></i></div>
-    ${pr.notes.length ? `<div class="xpnotes">${pr.notes.map(([k, n, b]) => `<span class="xpn"><b>${k}</b> ${esc(n)} <em>+${b}</em></span>`).join('')}</div>` : ''}`;
+    ${pr.notes.length ? `<div class="xpnotes">${pr.notes.map(([k, n, b]) => `<span class="xpn"><b>${k}</b> ${esc(n)}${b ? ` <em>+${b}</em>` : ''}</span>`).join('')}</div>` : ''}`;
   const fill = $('xpFill');
   requestAnimationFrame(() => requestAnimationFrame(() => {
     if (B.lv > A.lv) {
@@ -2940,6 +2987,9 @@ function showResult(r) {
   const pb = $('rPb');
   pb.textContent = r.failed ? 'test failed · ' + r.failed : [r.note, r.pb ? 'new personal best' : ''].filter(Boolean).join(' · ');
   pb.className = 'pb' + (r.failed ? ' fail' : '');
+  const rs = $('rStars');
+  if (r.stars != null) { rs.classList.remove('hide'); rs.innerHTML = [0, 1, 2].map(i => `<i class="${i < r.stars ? 'on' : ''}${i >= (r.newFrom || 0) && i < r.stars ? ' new' : ''}" style="--d:${(i * .25 + .25).toFixed(2)}s"></i>`).join(''); for (let i = 0; i < r.stars; i++) setTimeout(() => { tone(660 * Math.pow(2, i * 4 / 12), .16, 'square', .03); if (i >= (r.newFrom || 0)) tone(1320 * Math.pow(2, i * 4 / 12), .2, 'sine', .02, 1, .05); }, (i * .25 + .25) * 1000); }
+  else { rs.classList.add('hide'); rs.innerHTML = ''; }
   $('rMore').innerHTML = r.more.map(([l, v, sm, title]) => `<div${title ? ` title="${title}"` : ''}><div class="ml">${l}</div><div class="mv${sm ? ' sm' : ''}">${typeof v === 'number' ? fmt(v) : v}</div></div>`).join('');
   countUp($('rVal1'), r.val1, r.suf1 || ''); countUp($('rVal2'), Math.round(r.acc), '%');
   $('rHist').classList.toggle('hide', r.kind !== 'type');
@@ -3376,7 +3426,8 @@ function mgIntro() {
   $('giSub').innerHTML = d.rule;
   const st = d.introStats ? d.introStats() : [[fmt(b.best || 0), 'best ' + (d.unit || 'score')], [fmt(b.plays || 0), 'played'], [d.diff, 'difficulty']];
   $('giStats').innerHTML = st.map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('');
-  $('giExtra').innerHTML = d.introExtra ? d.introExtra() : '';
+  const ss = savedStars(S.mode), goals = starGoalText(S.mode);
+  $('giExtra').innerHTML = `<div class="giStars">${goals.map((g, i) => `<span class="${i < ss ? 'on' : ''}"><i></i>${esc(g)}</span>`).join('')}</div>` + (S.mode === dailyGame() ? '<div class="giDay">game of the day · double coins</div>' : '') + (d.introExtra ? d.introExtra() : '');
   $('giStart').innerHTML = (d.startLabel || 'start') + ' <kbd>enter</kbd>';
   mgStartHint();
 }
@@ -3428,9 +3479,9 @@ function mgLock(ch) {
   } else if (ch !== ' ') mgMiss();
 }
 function mgScore(n, x, y, col) {
-  const mult = 1 + Math.min(1, M.combo / 40);
+  const mult = (1 + Math.min(1, M.combo / 40)) * (M.fever > 0 ? 2 : 1);
   n = Math.round(n * mult); M.score += n;
-  if (x != null) mgFloat('+' + n, x, y, col || C.main);
+  if (x != null) { mgFloat('+' + n, x, y, M.fever > 0 ? '#ffd23f' : col || C.main); if (M.fever > 0) mgBurst(x, y, ['#ff4d6d', '#ffd23f', '#7bd65a', '#4fd1ff', '#c77dff'], 8, 200, { g: 200 }); }
   return n;
 }
 function mgHurt(n = 1) {
@@ -3484,7 +3535,7 @@ function mgUpdate(dt) {
   if (W && (M.lw !== W || M.lh !== H)) { M.lw = W; M.lh = H; mgLayout(); if (d.layout) d.layout(M); }
   if (M.freeze > 0) { M.freeze -= dt; return; }
   const run = phase === 'run' && !paused;
-  if (run) { M.t += dt; if (M.tipT > 0) M.tipT -= dt; }
+  if (run) { M.t += dt; if (M.tipT > 0) M.tipT -= dt; mgFun(dt); }
   if (phase !== 'result') d.update(run ? dt : 0, dt, M);
   for (const p of M.parts) { p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += p.g * dt; p.vx *= .985; }
   if (M.parts.length) M.parts = M.parts.filter(p => p.life > 0);
@@ -3511,6 +3562,7 @@ function mgRender(t) {
   }
   g.globalAlpha = 1;
   g.restore();
+  mgFunDraw(g, t);
   if (M.flash > 0) { const gr = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .3, W / 2, H / 2, Math.max(W, H) * .75); gr.addColorStop(0, rgba(C.err, 0)); gr.addColorStop(1, rgba(C.err, M.flash * .9)); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
 }
 function mgHud(dt) {
@@ -3519,7 +3571,9 @@ function mgHud(dt) {
   setH($('gScore'), 'gs', d.scoreText ? d.scoreText(M) : fmt(M.shown));
   setH($('gMid'), 'gm', M.hud || '');
   setH($('gLives'), 'gl', M.maxLives ? '<i class="gh"></i>'.repeat(Math.max(0, M.lives)) + '<i class="gh off"></i>'.repeat(Math.max(0, M.maxLives - M.lives)) : '');
-  setH($('gCombo'), 'gc', M.combo >= 3 ? `<b>${M.combo}</b> combo` : '');
+  setH($('gCombo'), 'gc', M.fever > 0 ? `<b class="fv">fever x2</b> ${Math.ceil(M.fever)}s` : M.combo >= 2 ? `<b>${M.combo}</b> combo <i class="fm"><i style="width:${Math.round((M.combo % FEVER_AT) / FEVER_AT * 100)}%"></i></i>` : '');
+  if (M.score - (M.lastS || 0) >= 10) { const e = $('gScore'); e.classList.remove('bump'); void e.offsetWidth; e.classList.add('bump'); }
+  M.lastS = M.score;
   $('gTip').classList.toggle('on', page === 'test' && phase === 'run' && M.tipT > 0 && !!$('gTip').textContent);
 }
 
@@ -3534,16 +3588,19 @@ function mgEnd(reason) {
   const isPb = M.score > (b.best || 0) && M.score > 0;
   b.best = Math.max(b.best || 0, M.score); b.plays = (b.plays || 0) + 1; b.last = Date.now();
   if (d.saveBest) d.saveBest(b, M);
+  const st = starsOf(M.id, M.score), oldSt = b.stars || 0; let bonus = 0;
+  if (st > oldSt) { for (let i = oldSt; i < st; i++) bonus += STAR_COINS[i]; b.stars = st; }
+  const daily = M.id === dailyGame();
   save.totals.time += T; save.totals.completed++;
   save.history.push({ k: 'game', m: M.id, score: M.score, wpm: Math.round(wpm), acc: Math.round(acc), t: Math.round(T), d: Date.now() });
   if (save.history.length > 300) save.history.splice(0, save.history.length - 300);
   persist();
-  const more = [['game', esc(d.n) + '<br>' + CATS[d.cat].n, true], ...(d.stats ? d.stats(M) : []), ['words', M.words], ['best combo', M.maxCombo], ['wpm', Math.round(wpm)], ['time', fmtTime(T)]];
+  const more = [['game', esc(d.n) + '<br>' + CATS[d.cat].n, true], ...(d.stats ? d.stats(M) : []), ['words', M.words], ['best combo', M.maxCombo], ...(M.fevers ? [['fevers', M.fevers]] : []), ['wpm', Math.round(wpm)], ['time', fmtTime(T)]];
   showResult({
-    lbl1: d.unit || 'score', val1: M.score, acc, pb: isPb, series: series(M.events, T), kind: 'game', note: reason || M.over || '', failed: '',
+    lbl1: d.unit || 'score', val1: M.score, acc, pb: isPb, stars: st, newFrom: oldSt, series: series(M.events, T), kind: 'game', note: reason || M.over || '', failed: '',
     more,
     copy: `keyfall ${d.n} · ${d.unit || 'score'} ${fmt(M.score)} · ${Math.round(wpm)} wpm · ${Math.round(acc)}% acc`,
-    ctx: { kind: 'game', game: M.id, score: M.score, acc, wpm, T, chars: M.hits, pb: isPb, failed: false, ...(d.ctx ? d.ctx(M) : {}) },
+    ctx: { kind: 'game', game: M.id, score: M.score, acc, wpm, T, chars: M.hits, pb: isPb, failed: false, coinBonus: bonus, newStars: st - oldSt, daily, fevers: M.fevers || 0, ...(d.ctx ? d.ctx(M) : {}) },
   });
 }
 function mgBestText(m) {
@@ -5348,6 +5405,72 @@ GAMES.rhythm = {
   art(g, w, h) { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#1a0f2e'); gr.addColorStop(1, '#3a1050'); g.fillStyle = gr; g.fillRect(0, 0, w, h); for (let i = 0; i < 10; i++) { g.fillStyle = ['#ff4dc4', '#7a5cff', '#4fd1ff'][i % 3]; const hh = (Math.sin(i * 1.7) * .5 + .6) * h * .5; g.fillRect(i * w / 10 + 3, h - hh, w / 10 - 6, hh); } g.fillStyle = '#ff4dc4'; g.fillRect(w * .22, h * .2, 4, h * .5); g.fillStyle = 'rgba(20,10,40,.85)'; g.fillRect(w * .4, h * .36, w * .38, h * .2); g.fillStyle = '#fff'; g.font = '700 16px monospace'; g.fillText('beat', w * .47, h * .5); },
 };
 
+/* =================== fun pack: stars, fever, callouts, game of the day =================== */
+const STARS = {
+  boss: [1500, 5000, 12000], zombie: [1000, 4000, 10000], space: [1000, 3500, 8000], runner: [200, 600, 1200],
+  rhythm: [2000, 6000, 14000], scramble: [1000, 3000, 7000], backwards: [800, 2500, 6000], spell: [800, 2500, 6000],
+  hangman: [800, 2500, 6000], restaurant: [250, 600, 1000], fishing: [300, 600, 1000],
+};
+GAMES.story.starCount = () => { const n = ENDINGS.filter(e => save.story[e]).length; return n >= 6 ? 3 : n >= 3 ? 2 : n >= 1 ? 1 : 0; };
+GAMES.story.starGoals = ['find 1 ending', 'find 3 endings', 'find all 6'];
+GAMES.pet.starCount = () => save.pet ? PETSTAGE.indexOf(petStage(save.pet)) + 1 : 0;
+GAMES.pet.starGoals = ['hatch your pet', 'grow into a kid', 'all grown up'];
+const STAR_COINS = [10, 20, 40];
+function starsOf(k, score) { const d = GAMES[k]; if (d.starCount) return d.starCount(); const t = STARS[k] || []; return t.filter(v => score >= v).length; }
+const starGoalText = k => GAMES[k].starGoals || (STARS[k] || []).map(v => GAMES[k].unit === 'tips' ? '$' + fmt(v) + ' tips' : GAMES[k].unit && GAMES[k].unit !== 'score' ? fmt(v) + ' ' + GAMES[k].unit : fmt(v) + ' pts');
+const savedStars = k => (save.mg[k] && save.mg[k].stars) || 0;
+const totalStars = () => Object.keys(GAMES).reduce((a, k) => a + savedStars(k), 0);
+const gStarRow = (n, cls) => `<span class="${cls || 'stars'}">${[0, 1, 2].map(i => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
+
+/* game of the day */
+function dailyGame() { const ks = Object.keys(GAMES).sort(), d = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5); return ks[(d * 7 + 3) % ks.length]; }
+
+/* combo callouts + fever */
+const CALLS = [[5, 'nice!', '#7bd65a'], [10, 'great!', '#4fd1ff'], [20, 'awesome!', '#c77dff'], [30, 'on fire!', '#ff7a1a'], [50, 'unstoppable!', '#ff4dc4'], [75, 'legendary!', '#ffd23f'], [100, 'godlike!', '#ffffff']];
+const FEVER_AT = 12, FEVER_T = 8;
+function mgCombo(a, b) {
+  if (b <= a) return;
+  for (const [n, txt, col] of CALLS) if (a < n && b >= n) {
+    M.call = { txt, col, t: 0 };
+    const base = 523 * Math.pow(2, CALLS.findIndex(c => c[0] === n) / 6);
+    [0, 4, 7, 12].forEach((s, i) => tone(base * Math.pow(2, s / 12), .12, 'square', .028, 1, i * .055));
+    haptic('LIGHT');
+  }
+  if (!(M.fever > 0) && Math.floor(b / FEVER_AT) > Math.floor(a / FEVER_AT)) {
+    M.fever = FEVER_T; M.fevers = (M.fevers || 0) + 1;
+    M.call = { txt: 'fever x2!', col: '#ffd23f', t: 0, big: true };
+    [0, 3, 7, 10, 12, 15, 19, 24].forEach((s, i) => tone(392 * Math.pow(2, s / 12), .1, 'sawtooth', .022, 1, i * .04));
+    haptic('HEAVY'); M.shake = Math.max(M.shake, .35);
+    mgBurst(W / 2, M.top + M.h * .3, ['#ff4d6d', '#ffd23f', '#7bd65a', '#4fd1ff', '#c77dff'], 40, 420, { g: 120 });
+  }
+}
+function mgFun(dt) {
+  if (M.combo !== M.lc) { mgCombo(M.lc || 0, M.combo); M.lc = M.combo; }
+  if (M.call) { M.call.t += dt; if (M.call.t > 1.3) M.call = null; }
+  if (M.fever > 0) {
+    M.fever -= dt;
+    if (Math.random() < dt * 22) M.parts.push({ x: rand(0, W), y: M.bot + 4, vx: rand(-20, 20), vy: rand(-260, -140), life: rand(.6, 1.2), max: 1.2, col: pick(['#ff4d6d', '#ffd23f', '#7bd65a', '#4fd1ff', '#c77dff']), sz: pick([1, 2]), g: 40 });
+    if (M.fever <= 0) { M.fever = 0; tone(523, .18, 'triangle', .03, .5); mgFloat('fever over', W / 2, M.top + M.h * .3, C.sub); }
+  }
+}
+function mgFunDraw(g, t) {
+  if (M.fever > 0) {
+    const k = Math.min(1, M.fever / 1.2), hue = (t * 160) % 360, a = (.42 + .16 * Math.sin(t * 10)) * k, w = Math.max(22, Math.min(W, H) * .08);
+    const edge = (x0, y0, x1, y1, x, y, ww, hh, h2) => { const gr = g.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0, `hsla(${h2},100%,60%,${a})`); gr.addColorStop(1, `hsla(${h2},100%,60%,0)`); g.fillStyle = gr; g.fillRect(x, y, ww, hh); };
+    edge(0, 0, w, 0, 0, 0, w, H, hue); edge(W, 0, W - w, 0, W - w, 0, w, H, hue + 90);
+    edge(0, 0, 0, w, 0, 0, W, w, hue + 180); edge(0, H, 0, H - w, 0, H - w, W, w, hue + 270);
+  }
+  if (M.call && phase === 'run') {
+    const c = M.call, k = c.t, pop = k < .18 ? 1 + .7 * Math.pow(1 - k / .18, 3) : 1, a = k > .9 ? Math.max(0, 1 - (k - .9) / .4) : Math.min(1, k * 8);
+    g.save(); g.globalAlpha = a; g.translate(W / 2, M.top + M.h * (c.big ? .3 : .24) - k * 10); g.scale(pop, pop); g.rotate(Math.sin(k * 20) * .03 * (1 - Math.min(1, k * 2)));
+    const f = Math.round((c.big ? 40 : 30) * Math.min(1, W / 420));
+    g.font = `800 ${f}px ${LOGOF}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.lineWidth = Math.max(4, f * .16); g.strokeStyle = rgba(C.bg, .9); g.lineJoin = 'round'; g.strokeText(c.txt, 0, 0);
+    g.fillStyle = c.big ? `hsl(${(t * 300) % 360},100%,62%)` : c.col; g.fillText(c.txt, 0, 0);
+    g.restore();
+  }
+}
+
 /* =================== game library (mode menu) =================== */
 const CATS = {
   fav: { n: 'favorites', c: '#ffb000' },
@@ -5412,7 +5535,7 @@ function libCard(k, i) {
   const seen = (save.seen || {})[k], isNew = NEW_MODES.has(k) && !seen;
   const best = modeBest(k);
   return `<button class="gcard${S.mode === k ? ' on' : ''}${GAMES[k] ? ' pix' : ''}" data-mode-pick="${k}" style="--h:${CATS[cat].c};--i:${Math.min(i, 24)}">
-    <div class="gart">${cardArt(k)}${isNew ? '<span class="gnew">new</span>' : ''}</div>
+    <div class="gart">${cardArt(k)}${k === dailyGame() ? '<span class="gnew gday">2x coins today</span>' : isNew ? '<span class="gnew">new</span>' : ''}${GAMES[k] ? gStarRow(savedStars(k), 'gst') : ''}</div>
     <span class="gfav${fav ? ' on' : ''}" data-fav="${k}" role="button" aria-label="${fav ? 'remove from' : 'add to'} favorites" title="favorite"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></span>
     <div class="gbody"><div class="gname">${esc(modeName(k))}</div><div class="gdesc">${esc(o.d)}</div>
     <div class="gfoot"><span class="gdiff d${DIFFN[diff]}"><i></i><i></i><i></i>${diff}</span><span class="gbest">${esc(best)}</span></div></div></button>`;
@@ -5429,11 +5552,12 @@ function buildSheet() {
     if (ks.length) sec('results', 'var(--main)', ks); else h = `<div class="lempty">no games match “${esc(q)}”</div>`;
   } else {
     const favs = save.favs.filter(k => MODES[k]);
+    if (libCat === 'all') { const dg = dailyGame(), D = GAMES[dg]; h += `<div class="lhero" style="--h:${CATS[D.cat].c}"><button class="lhmain" data-mode-pick="${dg}"><div class="lhart">${cardArt(dg)}</div><div class="lhtx"><span>game of the day</span><b>${esc(D.n)}</b><em>double coins until midnight</em></div><span class="lhgo">play</span></button><button class="lsurp" data-surprise><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor"/></svg><b>surprise me</b><span>random game</span></button></div>`; }
     if ((libCat === 'all' || libCat === 'fav') && favs.length) sec('favorites', CATS.fav.c, favs);
     if (libCat !== 'fav') for (const c of cats) if (libCat === 'all' || libCat === c) sec(CATS[c].n, CATS[c].c, LIB_ORDER.filter(k => (MODE_META[k] || [])[0] === c));
   }
   $('mgrid').innerHTML = h;
-  $('libCount').textContent = LIB_ORDER.length + ' ways to play';
+  $('libCount').innerHTML = LIB_ORDER.length + ' ways to play · <b class="lstar">★ ' + totalStars() + '/' + Object.keys(GAMES).length * 3 + '</b> stars';
 }
 $('libChips').addEventListener('click', e => { const b = e.target.closest('[data-libcat]'); if (!b) return; libCat = b.dataset.libcat; sfx.key('a'); buildSheet(); $('libBody').scrollTop = 0; const on = $('libChips').querySelector('.on'); if (on) on.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: 'smooth' }); });
 $('libQ').addEventListener('input', () => buildSheet());
@@ -5452,6 +5576,7 @@ $('mgrid').addEventListener('click', e => {
     toast(i >= 0 ? 'removed from favorites' : 'added to favorites');
     return;
   }
+  if (e.target.closest('[data-surprise]')) { e.stopPropagation(); const ks = Object.keys(GAMES).filter(k => k !== S.mode); const k = pick(ks); [0, 4, 7, 12].forEach((s, i) => tone(440 * Math.pow(2, s / 12), .08, 'square', .025, 1, i * .05)); pickMode(k); toast('surprise! ' + GAMES[k].n); return; }
   const c = e.target.closest('[data-mode-pick]'); if (c) pickMode(c.dataset.modePick);
 }, true);
 
