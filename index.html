@@ -376,6 +376,8 @@
 #app.hasfx::before{display:none}
 .sgrid.deals{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media (max-width:640px){.sgrid.deals{display:flex;overflow-x:auto;scrollbar-width:none;padding:10px 2px 6px;margin:-10px -2px 14px;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory}.sgrid.deals::-webkit-scrollbar{display:none}.sgrid.deals .scard{flex:0 0 72%;scroll-snap-align:start}}
+#gMusic.off{opacity:.4}
+#gMusic.off svg{stroke-dasharray:2 3}
 
 /*MG_CSS_END*/
 </style>
@@ -1278,6 +1280,7 @@ input[type=range]{width:100%;accent-color:var(--main)}
     <div id="gScore">0</div>
     <div id="gMid"></div>
     <div class="gR"><div id="gLives"></div>
+      <button id="gMusic" class="icon" aria-label="Game music on or off"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button>
       <button id="gRestart" class="icon" aria-label="Restart"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg></button>
     </div>
     <div id="gCombo"></div>
@@ -1567,6 +1570,7 @@ const KCOL = { gold: '#e2b714', ice: '#7ec4cf', bomb: '#ca4754', heart: '#d97ba6
 
 /* =================== settings + save =================== */
 const SDEF = {
+  gameMusic: 'on', musicVol: 45,
   mode: 'learn', lesson: 0, bgfx: 'full', time: 30, words: 25, practiceType: 'weak keys', quoteLen: 'all', raceLvl: 'medium', survivalLvl: 'normal', memoryWords: 10, vsServer: '', punctuation: false, numbers: false, language: 'english',
   customText: 'The quick brown fox jumps over the lazy dog. Pack my box with five dozen liquor jugs.', customShuffle: false,
   keyDelay: 0, caseSensitive: true, arcadeMiss: 'strict',
@@ -3059,6 +3063,16 @@ const ACH = [
   ['g_rhythm', 'on beat', 'reach level 3 in rhythm', 2, c => c.game === 'rhythm' && c.lvl >= 2],
   ['g_ladder', 'climber', 'clear 6 rungs on the speed ladder', 2, c => c.mode === 'ladder' && c.rung >= 6],
   ['g_onelife', 'flawless run', 'type 50 words in one life', 2, c => c.mode === 'onelife' && c.okWords >= 50],
+  ['g_fever', 'fever pitch', 'set off fever 3 times in one game', 2, c => c.kind === 'game' && c.fevers >= 3],
+  ['g_bubble', 'pop star', 'pop 60 bubbles in one round of bubble pop', 2, c => c.game === 'bubble' && c.popped >= 60],
+  ['g_chain', 'chain gang', 'make a word chain of 15', 2, c => c.game === 'chain' && c.chain >= 15],
+  ['g_pong', 'rally master', 'hit a 20 rally in typing pong', 2, c => c.game === 'pong' && c.rally >= 20],
+  ['g_star10', 'shining', 'earn 10 stars in the game library', 2, () => totalStars() >= 10],
+  ['g_star30', 'superstar', 'earn 30 stars in the game library', 3, () => totalStars() >= 30],
+  ['s_own10', 'collector', 'own 10 shop items', 1, () => save.own.length >= 10],
+  ['s_own40', 'big collector', 'own 40 shop items', 2, () => save.own.length >= 40],
+  ['s_own100', 'completionist', 'own 100 shop items', 3, () => save.own.length >= 100],
+  ['s_prem', 'premium taste', 'unlock a premium theme', 1, () => save.own.some(k => k.startsWith('theme:'))],
 ];
 const ACH_XP = [0, 30, 75, 150];
 const QUESTS = {
@@ -3115,6 +3129,8 @@ function progress(c) {
   let coins = Math.max(1, Math.round(xp / 3));
   if (c.daily) { coins *= 2; notes.push(['game of the day', 'double coins', 0]); }
   if (c.coinBonus) { coins += c.coinBonus; notes.push(['stars', c.newStars + ' new star' + (c.newStars > 1 ? 's' : '') + ' · +' + c.coinBonus + ' coins', 0]); }
+  const lvA = levelOf(before).lv, lvB = levelOf(save.xp).lv;
+  if (lvB > lvA) { let r = 0; for (let l = lvA + 1; l <= lvB; l++) r += 40 + l * 10 + (l % 5 === 0 ? 150 : 0); coins += r; notes.push(['level ' + lvB, 'reward · +' + r + ' coins', 0]); }
   save.coins = (save.coins | 0) + coins;
   persist();
   return { before, after: save.xp, gained: xp, notes, coins };
@@ -4631,9 +4647,25 @@ function timerBar(g, k, col) {
 function tableBg(g, t) {
   const dk = isDark();
   skyGrad(g, M.top - 60, M.bot, shade(C.bg, dk ? -.15 : -.04), blend(C.bg, C.alt, .7));
-  const p = M.px, r = mulberry(9);
-  g.fillStyle = rgba(C.main, .07);
-  for (let i = 0; i < 22; i++) { const x = r() * W, y = r() * H, s = p * (2 + (r() * 4 | 0)); g.fillRect(Math.round(x / p) * p, Math.round((y + Math.sin(t * .5 + i) * 6) / p) * p, s, s); }
+  // soft dot grid
+  const p = M.px, gs = Math.max(22, p * 9);
+  g.fillStyle = rgba(C.text, dk ? .05 : .07);
+  for (let y = (M.top % gs); y < H; y += gs) for (let x = 0; x < W; x += gs) g.fillRect(x, y, 2, 2);
+  // drifting letter tiles in the background
+  const r = mulberry(9), L = 'abcdefghijklmnopqrstuvwxyz';
+  g.save(); g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (let i = 0; i < 16; i++) {
+    const sz = 18 + r() * 26, sp = 6 + r() * 10, x = (r() * (W + 120) + t * sp * (r() < .5 ? 1 : -1)) % (W + 120) - 60, y = M.top + r() * M.h + Math.sin(t * .4 + i) * 10, rot = (r() - .5) * .6 + Math.sin(t * .3 + i) * .08;
+    const xx = x < -60 ? x + W + 120 : x;
+    g.save(); g.translate(xx, y); g.rotate(rot); g.globalAlpha = dk ? .07 : .1;
+    g.fillStyle = C.main; rr(g, -sz / 2, -sz / 2, sz, sz, sz * .2); g.fill();
+    g.globalAlpha = dk ? .12 : .16; g.fillStyle = C.text; g.font = `700 ${Math.round(sz * .55)}px ${FONTS[S.font]}`; g.fillText(L[i * 7 % 26], 0, 1);
+    g.restore();
+  }
+  g.restore();
+  // vignette
+  const vg = g.createRadialGradient(W / 2, H * .5, Math.min(W, H) * .35, W / 2, H * .5, Math.max(W, H) * .75);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, dk ? 'rgba(0,0,0,.28)' : 'rgba(0,0,0,.08)'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
 }
 
 /* ================= WORD SCRAMBLE ================= */
@@ -5864,6 +5896,7 @@ GAMES.bubble = {
     if (phase === 'run') timerBar(g, M.time / M.tmax, '#4fd1ff');
   },
   stats: M => [['bubbles popped', M.popped], ['floated away', M.missed]],
+  ctx: M => ({ popped: M.popped }),
   art(g, w, h) { skyGrad(g, 0, h, '#7cc8ff', '#bfe8ff'); [[.25, .6, 26, '#ff8fc8'], [.55, .35, 34, '#7cc8ff'], [.8, .65, 22, '#ffd23f']].forEach(([x, y, r, c]) => { g.fillStyle = rgba(c, .3); g.beginPath(); g.arc(w * x, h * y, r, 0, 7); g.fill(); g.strokeStyle = c; g.lineWidth = 3; g.stroke(); g.fillStyle = 'rgba(255,255,255,.8)'; g.beginPath(); g.arc(w * x - r * .4, h * y - r * .4, r * .15, 0, 7); g.fill(); }); },
 };
 
@@ -5933,6 +5966,7 @@ GAMES.chain = {
     else mgText(g, 'press enter or space to lock it in', bx, by + fs * 1.9, { size: 12, col: C.sub });
   },
   stats: M => [['chain length', Math.max(0, M.chain.length - 1)], ['longest word', M.longest || '-']],
+  ctx: M => ({ chain: Math.max(0, M.chain.length - 1) }),
   art(g, w, h) { g.fillStyle = '#2f6a4a'; g.fillRect(0, 0, w, h); g.font = '700 18px monospace'; g.textBaseline = 'middle'; [['cat', 18, 40], ['tiger', 70, 62], ['rabbit', 140, 40]].forEach(([s, x, y], i) => { g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(x - 6, y - 14, s.length * 11 + 12, 28); g.fillStyle = '#fff'; g.fillText(s.slice(0, -1), x, y); g.fillStyle = '#ffd23f'; g.fillText(s.slice(-1), x + (s.length - 1) * 10.8, y); }); g.strokeStyle = '#ffd23f'; g.lineWidth = 2; g.beginPath(); g.moveTo(58, 46); g.lineTo(68, 56); g.moveTo(128, 56); g.lineTo(138, 46); g.stroke(); },
 };
 
@@ -5994,9 +6028,90 @@ GAMES.pong = {
     } else if (phase === 'run') mgText(g, 'serve…', M.cx, (A.y0 + A.y1) / 2, { size: 16, col: 'rgba(255,255,255,.6)' });
   },
   stats: M => [['best rally', M.best], ['returns', M.hits]],
+  ctx: M => ({ rally: M.best }),
   art(g, w, h) { g.fillStyle = '#1a5a3c'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 2; g.setLineDash([6, 6]); g.beginPath(); g.moveTo(w / 2, 0); g.lineTo(w / 2, h); g.stroke(); g.setLineDash([]); g.fillStyle = '#ffd23f'; g.fillRect(14, h * .3, 8, 40); g.fillStyle = '#fff'; g.fillRect(w - 22, h * .45, 8, 40); g.beginPath(); g.arc(w * .62, h * .4, 7, 0, 7); g.fill(); },
 };
 STARS.bubble = [800, 2500, 6000]; STARS.chain = [500, 2000, 5000]; STARS.pong = [400, 1500, 4000];
+
+/* =================== game music: a tiny chiptune sequencer =================== */
+const MOODS = {
+  action:    { bpm: 132, root: 45, scale: [0, 2, 3, 5, 7, 8, 10], prog: [0, 5, 3, 6], kick: 'x...x...x...x...', snare: '....x.......x...', hat: 'x.x.x.x.x.x.x.x.', bass: 'x.xx.xx.x.xx.x.x', lead: 'square', bassW: 'square', cut: 2400, dens: .62 },
+  puzzle:    { bpm: 104, root: 48, scale: [0, 2, 4, 7, 9], prog: [0, 3, 4, 3], kick: 'x.......x.......', snare: '........x.......', hat: '..x...x...x...x.', bass: 'x...x...x...x.x.', lead: 'triangle', bassW: 'triangle', cut: 3200, dens: .45 },
+  chill:     { bpm: 84, root: 50, scale: [0, 2, 4, 7, 9, 11], prog: [0, 5, 3, 4], kick: 'x.........x.....', snare: '................', hat: '....x.......x...', bass: 'x.......x.......', lead: 'sine', bassW: 'triangle', cut: 2000, dens: .32, pad: 1 },
+  challenge: { bpm: 118, root: 47, scale: [0, 2, 3, 5, 7, 9, 10], prog: [0, 3, 6, 4], kick: 'x..x..x...x..x..', snare: '....x.......x..x', hat: 'xxx.xxx.xxx.xxx.', bass: 'x..x..x...x..x..', lead: 'square', bassW: 'sawtooth', cut: 2800, dens: .55 },
+};
+const MUS = { on: false, bus: null, filt: null, song: null, timer: 0, next: 0, step: 0, key: '' };
+const midiF = m => 440 * Math.pow(2, (m - 69) / 12);
+function makeSong(mood, seedStr) {
+  const P = MOODS[mood], r = mulberry([...seedStr].reduce((a, c) => a * 31 + c.charCodeAt(0) | 0, 7)), sc = P.scale;
+  const deg = (d, oct) => P.root + oct * 12 + sc[((d % sc.length) + sc.length) % sc.length] + Math.floor(d / sc.length) * 12;
+  const bars = [];
+  for (let b = 0; b < 8; b++) {
+    const ch = P.prog[b % 4], lead = [];
+    let last = ch + 2;
+    for (let s = 0; s < 16; s++) {
+      if (r() < P.dens * (s % 4 === 0 ? 1.3 : s % 2 ? .6 : 1)) { last = clamp(last + Math.round((r() - .5) * 4), ch - 2, ch + 9); if (s % 4 === 0 && r() < .5) last = ch + [0, 2, 4][r() * 3 | 0]; lead.push([s, deg(last, 2), r() < .3 ? 2 : 1]); }
+    }
+    bars.push({ ch, lead: b >= 4 && b % 4 === 3 ? bars[b - 4].lead.map(n => [n[0], n[1] + (r() < .3 ? 12 : 0), n[2]]) : lead });
+  }
+  return { P, bars, deg };
+}
+function musVoice(t, f, d, type, vol, cut) {
+  const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f, t);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+  if (cut) { const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = cut; o.connect(lp); lp.connect(g); } else o.connect(g);
+  g.connect(MUS.filt); o.start(t); o.stop(t + d + .02);
+}
+function musNoise(t, d, vol, type, f) {
+  if (!noiseBuf) { noiseBuf = AC.createBuffer(1, AC.sampleRate, AC.sampleRate); const a = noiseBuf.getChannelData(0); for (let i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1; }
+  const s = AC.createBufferSource(), fl = AC.createBiquadFilter(), g = AC.createGain();
+  s.buffer = noiseBuf; fl.type = type; fl.frequency.value = f; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+  s.connect(fl); fl.connect(g); g.connect(MUS.filt); s.start(t, Math.random() * .5); s.stop(t + d + .02);
+}
+function musStep(step, t) {
+  const S2 = MUS.song, P = S2.P, s = step % 16, bar = S2.bars[Math.floor(step / 16) % S2.bars.length], spb = 60 / P.bpm / 4;
+  if (P.kick[s] === 'x') { const o = AC.createOscillator(), g = AC.createGain(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(42, t + .12); g.gain.setValueAtTime(.36, t); g.gain.exponentialRampToValueAtTime(.0001, t + .16); o.connect(g); g.connect(MUS.filt); o.start(t); o.stop(t + .18); }
+  if (P.snare[s] === 'x') { musNoise(t, .12, .22, 'bandpass', 1900); musVoice(t, 190, .07, 'triangle', .08); }
+  if (P.hat[s] === 'x') musNoise(t, .035, s % 4 === 2 ? .09 : .05, 'highpass', 7500);
+  if (P.bass[s] === 'x') musVoice(t, midiF(S2.deg(bar.ch, 0) - 12 + (s === 14 ? 12 : 0)), spb * 1.8, P.bassW, .16, P.bassW === 'triangle' ? 0 : 900);
+  if (P.pad && s === 0) for (const k of [0, 2, 4]) { const f = midiF(S2.deg(bar.ch + k, 1)); musVoice(t, f, spb * 15, 'sawtooth', .025, 1200); musVoice(t, f * 1.004, spb * 15, 'sawtooth', .02, 1200); }
+  for (const [ls, m, len] of bar.lead) if (ls === s) musVoice(t, midiF(m), spb * (len * 1.6), P.lead, P.lead === 'square' ? .045 : .07, P.lead === 'square' ? 3000 : 0);
+}
+function musSched() {
+  if (!MUS.on || !AC) return;
+  const spb = 60 / MUS.song.P.bpm / 4;
+  while (MUS.next < AC.currentTime + .25) { try { musStep(MUS.step, MUS.next); } catch (e) {} MUS.next += spb; MUS.step++; }
+}
+function musStart(mood, key) {
+  if (!AC || MUS.on) return;
+  try {
+    MUS.bus = AC.createGain(); MUS.filt = AC.createBiquadFilter(); MUS.filt.type = 'lowpass'; MUS.filt.frequency.value = MOODS[mood].cut;
+    MUS.filt.connect(MUS.bus); MUS.bus.connect(fxOut());
+    const v = clamp(S.musicVol / 100, 0, 1) * .55;
+    MUS.bus.gain.setValueAtTime(.0001, AC.currentTime); MUS.bus.gain.exponentialRampToValueAtTime(Math.max(.0002, v), AC.currentTime + .6);
+    MUS.song = makeSong(mood, key); MUS.next = AC.currentTime + .08; MUS.step = 0; MUS.on = true; MUS.key = key;
+    MUS.timer = setInterval(musSched, 40); musSched();
+  } catch (e) { MUS.on = false; }
+}
+function musStop(fast) {
+  if (!MUS.on) return;
+  MUS.on = false; clearInterval(MUS.timer);
+  const bus = MUS.bus, t = AC.currentTime;
+  try { bus.gain.cancelScheduledValues(t); bus.gain.setValueAtTime(Math.max(.0002, bus.gain.value), t); bus.gain.exponentialRampToValueAtTime(.0001, t + (fast ? .08 : .5)); setTimeout(() => { try { bus.disconnect(); } catch (e) {} }, 900); } catch (e) {}
+}
+function musicTick() {
+  const g = isGame() ? GAMES[S.mode] : null;
+  const want = S.gameMusic === 'on' && canPlay() && page === 'test' && phase === 'run' && !paused && (isArc() || (g && !g.noMusic));
+  const key = S.mode;
+  if (want && (!MUS.on || MUS.key !== key)) { musStop(true); musStart(isArc() ? 'action' : g.mood || g.cat, key); }
+  else if (!want && MUS.on) musStop();
+  if (MUS.on && MUS.filt) { const base = MUS.song.P.cut; MUS.filt.frequency.value = isGame() && M.fever > 0 ? Math.min(7000, base * 2.4) : base; }
+  if (MUS.on && MUS.bus) { const v = Math.max(.0002, clamp(S.musicVol / 100, 0, 1) * .55); if (Math.abs(MUS.bus.gain.value - v) > .05 && MUS.step > 20) MUS.bus.gain.setTargetAtTime(v, AC.currentTime, .1); }
+}
+GAMES.rhythm.noMusic = true;
+$('gMusic').addEventListener('click', () => { audioUnlock(); S.gameMusic = S.gameMusic === 'on' ? 'off' : 'on'; persist(); syncMusicBtn(); toast('game music ' + S.gameMusic); focusKb(); });
+function syncMusicBtn() { $('gMusic').classList.toggle('off', S.gameMusic !== 'on'); }
+syncMusicBtn();
 
 /* =================== game library (mode menu) =================== */
 const CATS = {
@@ -6084,6 +6199,7 @@ function buildSheet() {
   } else {
     const favs = save.favs.filter(k => MODES[k] && modeAllowed(k));
     if (libCat === 'all' && !classOn()) { const dg = dailyGame(), D = GAMES[dg]; h += `<div class="lhero" style="--h:${CATS[D.cat].c}"><button class="lhmain" data-mode-pick="${dg}"><div class="lhart">${cardArt(dg)}</div><div class="lhtx"><span>game of the day</span><b>${esc(D.n)}</b><em>double coins until midnight</em></div><span class="lhgo">play</span></button><button class="lsurp" data-surprise><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor"/></svg><b>surprise me</b><span>random game</span></button></div>`; }
+    if (libCat === 'all') { const seen = [], hs = save.history; for (let i = hs.length - 1; i >= 0 && seen.length < 4; i--) { let m = hs[i].k === 'game' ? hs[i].m : (hs[i].m || '').split(' ')[0]; if (m === 'lesson') m = 'learn'; if (MODES[m] && modeAllowed(m) && !seen.includes(m) && m !== 'versus') seen.push(m); } if (seen.length >= 2) sec('jump back in', 'var(--main)', seen, 'recently played'); }
     if ((libCat === 'all' || libCat === 'fav') && favs.length) sec('favorites', CATS.fav.c, favs);
     if (libCat !== 'fav') for (const c of cats) if (libCat === 'all' || libCat === c) sec(CATS[c].n, CATS[c].c, order.filter(k => (MODE_META[k] || [])[0] === c));
   }
@@ -6271,6 +6387,8 @@ const SETTINGS = [
   { k: 'soundError', n: 'sound on error', d: 'The sound a wrong key makes.', o: ['off', 'thud', 'buzz', 'ding'], preview: 'miss' },
   { k: 'volume', n: 'volume', d: 'Master volume for every sound.', range: [0, 100] },
   { k: 'muted', n: 'mute everything', d: 'Same as the speaker button in the top bar.', b: 1 },
+  { k: 'gameMusic', n: 'game music', d: 'Background music while you play the arcade and the mini-games. Every game has its own tune, and it gets brighter during fever.', o: ['on', 'off'] },
+  { k: 'musicVol', n: 'music volume', d: 'How loud the game music is compared to everything else.', range: [0, 100] },
   { k: 'haptics', n: 'vibration', d: 'Small vibrations in arcade on hits, misses and lost lives (phones only).', b: 1 },
   { sec: 'caret' },
   { k: 'smoothCaret', n: 'smooth caret', d: 'How quickly the caret glides to the next letter. Off makes it jump instantly.', o: ['off', 'slow', 'medium', 'fast'] },
@@ -7300,6 +7418,7 @@ function frame(now) {
   const steps = Math.max(1, Math.ceil(d / (1 / 120))), h = d / steps;
   for (let i = 0; i < steps; i++) {
     if (isArc()) updateArcade(h); else if (isGame()) mgUpdate(h); else updateType(h);
+    musicTick();
     if (!paused) updateFx(h);
   }
   if (!notType() && page === 'test') stepCaret(d);
