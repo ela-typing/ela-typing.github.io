@@ -182,6 +182,13 @@
 .giStars span.on i{background:#ffd23f}
 .giDay{width:100%;font-size:12px;font-weight:700;color:#3a2200;background:linear-gradient(90deg,#ffd23f,#ff9a1a);border-radius:999px;padding:6px 12px}
 @media (max-width:640px){.lhart{width:84px;height:54px}.lhtx b{font-size:15.5px}.lhgo{display:none}.lsurp{width:84px}.lsurp span{display:none}}
+/* ===== quality pass ===== */
+.rstars{flex-direction:column;align-items:center;gap:8px;margin:0 0 14px}
+.rsr{display:flex;justify-content:center;align-items:flex-end;gap:12px}
+.rgt{font-family:var(--logo);font-size:22px;color:var(--text);display:flex;align-items:center;gap:10px;letter-spacing:-.01em}
+.rgt span{font-family:var(--font);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;background:var(--h);color:#fff;padding:3px 9px;border-radius:999px}
+#app.peek[data-phase="run"] #gHud,#app.peek[data-phase="run"] #aHud{top:calc(env(safe-area-inset-top) + 74px)}
+#gHud,#aHud{transition:opacity .35s ease,top .25s ease}
 
 /*MG_CSS_END*/
 </style>
@@ -821,7 +828,7 @@ kbd{font:inherit;font-size:11px;background:var(--sub);color:var(--bg);padding:1p
 .aiEnemies .gh{opacity:.55}
 .aiEnemies .bs{color:var(--err)}
 .aiNote{font-size:11.5px;color:var(--sub)}
-#aFocus{position:absolute;z-index:3;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-size:15px;color:var(--text);opacity:0;pointer-events:none;transition:opacity .25s ease}
+#aFocus{position:absolute;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);width:max-content;max-width:86%;text-align:center;font-size:15px;color:var(--text);opacity:0;pointer-events:none;transition:opacity .25s ease;background:color-mix(in srgb,var(--bg) 92%,transparent);padding:16px 24px;border-radius:18px;box-shadow:0 0 0 100vmax rgba(0,0,0,.35),0 18px 40px rgba(0,0,0,.35)}
 #app[data-page="test"][data-kind="arcade"].unfocused #aFocus{opacity:1}
 
 /* result */
@@ -1427,7 +1434,18 @@ let persistT = 0;
 function persist() { clearTimeout(persistT); persistT = setTimeout(() => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }, 150); }
 
 /* =================== audio + haptics =================== */
-let AC = null, master = null, noiseBuf = null;
+let AC = null, master = null, noiseBuf = null, fxBus = null;
+function fxOut() {
+  if (fxBus) return fxBus;
+  try {
+    fxBus = AC.createGain(); const lp = AC.createBiquadFilter(), hp = AC.createBiquadFilter(), comp = AC.createDynamicsCompressor(), send = AC.createGain(), rv = AC.createConvolver();
+    lp.type = 'lowpass'; lp.frequency.value = 7200; lp.Q.value = .4; hp.type = 'highpass'; hp.frequency.value = 45;
+    comp.threshold.value = -16; comp.knee.value = 12; comp.ratio.value = 4; comp.attack.value = .003; comp.release.value = .18;
+    send.gain.value = .14; rv.buffer = makeIR(.35);
+    fxBus.connect(hp); hp.connect(lp); lp.connect(comp); comp.connect(master); lp.connect(send); send.connect(rv); rv.connect(master);
+  } catch (e) { fxBus = master; }
+  return fxBus;
+}
 function audioUnlock() {
   try {
     if (!AC) { const Ctor = window.AudioContext || window.webkitAudioContext; if (!Ctor) return; try { AC = new Ctor({ latencyHint: 0 }); } catch (e) { AC = new Ctor(); } master = AC.createGain(); master.connect(AC.destination); }
@@ -1446,8 +1464,8 @@ function tone(f, d, type, vol, slide, delay) {
     const t = AC.currentTime + (delay || 0), o = AC.createOscillator(), g = AC.createGain();
     o.type = type || 'sine'; o.frequency.setValueAtTime(f, t);
     if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(20, f * slide), t + d);
-    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol || .05, t + .005); g.gain.exponentialRampToValueAtTime(.0001, t + d);
-    o.connect(g); g.connect(master); o.start(t); o.stop(t + d + .03);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol || .05, t + Math.min(.012, d * .2)); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(g); g.connect(fxOut()); o.start(t); o.stop(t + d + .03);
   } catch (e) {}
 }
 function noise(d, vol, freq) {
@@ -1457,7 +1475,7 @@ function noise(d, vol, freq) {
     const t = AC.currentTime, s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
     s.buffer = noiseBuf; f.type = 'lowpass'; f.frequency.setValueAtTime(freq, t); f.frequency.exponentialRampToValueAtTime(80, t + d);
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
-    s.connect(f); f.connect(g); g.connect(master); s.start(t, Math.random() * .5); s.stop(t + d);
+    s.connect(f); f.connect(g); g.connect(fxOut()); s.start(t, Math.random() * .5); s.stop(t + d);
   } catch (e) {}
 }
 /* ---------- mechanical keyboard sound engine ----------
@@ -2988,7 +3006,7 @@ function showResult(r) {
   pb.textContent = r.failed ? 'test failed · ' + r.failed : [r.note, r.pb ? 'new personal best' : ''].filter(Boolean).join(' · ');
   pb.className = 'pb' + (r.failed ? ' fail' : '');
   const rs = $('rStars');
-  if (r.stars != null) { rs.classList.remove('hide'); rs.innerHTML = [0, 1, 2].map(i => `<i class="${i < r.stars ? 'on' : ''}${i >= (r.newFrom || 0) && i < r.stars ? ' new' : ''}" style="--d:${(i * .25 + .25).toFixed(2)}s"></i>`).join(''); for (let i = 0; i < r.stars; i++) setTimeout(() => { tone(660 * Math.pow(2, i * 4 / 12), .16, 'square', .03); if (i >= (r.newFrom || 0)) tone(1320 * Math.pow(2, i * 4 / 12), .2, 'sine', .02, 1, .05); }, (i * .25 + .25) * 1000); }
+  if (r.stars != null) { rs.classList.remove('hide'); rs.innerHTML = (r.title ? `<div class="rgt">${r.title}</div>` : '') + '<div class="rsr">' + [0, 1, 2].map(i => `<i class="${i < r.stars ? 'on' : ''}${i >= (r.newFrom || 0) && i < r.stars ? ' new' : ''}" style="--d:${(i * .25 + .25).toFixed(2)}s"></i>`).join('') + '</div>'; for (let i = 0; i < r.stars; i++) setTimeout(() => { tone(660 * Math.pow(2, i * 4 / 12), .16, 'square', .03); if (i >= (r.newFrom || 0)) tone(1320 * Math.pow(2, i * 4 / 12), .2, 'sine', .02, 1, .05); }, (i * .25 + .25) * 1000); }
   else { rs.classList.add('hide'); rs.innerHTML = ''; }
   $('rMore').innerHTML = r.more.map(([l, v, sm, title]) => `<div${title ? ` title="${title}"` : ''}><div class="ml">${l}</div><div class="mv${sm ? ' sm' : ''}">${typeof v === 'number' ? fmt(v) : v}</div></div>`).join('');
   countUp($('rVal1'), r.val1, r.suf1 || ''); countUp($('rVal2'), Math.round(r.acc), '%');
@@ -3315,7 +3333,17 @@ function sprCanvas(name, pal2, white) {
   const sp = SPRITES[name], pal = pal2 ? { ...sp.pal, ...pal2 } : sp.pal;
   c = document.createElement('canvas'); c.width = sp.w; c.height = sp.h;
   const g = c.getContext('2d');
-  sp.rows.forEach((r, y) => { for (let x = 0; x < r.length; x++) { const col = pal[r[x]]; if (col) { g.fillStyle = white ? '#ffffff' : col; g.fillRect(x, y, 1, 1); } } });
+  const at = (x, y) => (sp.rows[y] || '')[x] || '.', edge = ch => !pal[ch] || ch === 'k';
+  sp.rows.forEach((r, y) => { for (let x = 0; x < r.length; x++) {
+    const ch = r[x], col = pal[ch]; if (!col) continue;
+    let fill = col;
+    if (!white && ch !== 'k' && /^#[0-9a-f]{6}$/i.test(col)) {
+      const up = at(x, y - 1), dn = at(x, y + 1);
+      if (edge(up) && dn === ch) fill = shade(col, .18);
+      else if (edge(dn) && up === ch) fill = shade(col, -.16);
+    }
+    g.fillStyle = white ? '#ffffff' : fill; g.fillRect(x, y, 1, 1);
+  } });
   sprCache.set(key, c); return c;
 }
 // draws a sprite anchored at its bottom centre (or middle with o.mid)
@@ -3333,6 +3361,7 @@ function spr(g, name, x, y, s, o = {}) {
   if (o.white) { g.globalAlpha = (o.a ?? 1) * o.white; g.drawImage(sprCanvas(name, o.pal, true), -w / 2, yy, w, h); }
   g.restore();
 }
+function gshadow(g, x, y, w) { g.fillStyle = 'rgba(0,0,0,.2)'; g.beginPath(); g.ellipse(x, y, w, Math.max(2, w * .22), 0, 0, 7); g.fill(); }
 function rr(g, x, y, w, h, r) {
   r = Math.min(r, w / 2, h / 2); g.beginPath();
   g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
@@ -3385,7 +3414,7 @@ const gsfx = {
 /* ---------- state ---------- */
 function mgLayout() {
   const st = $('probe').offsetTop || 0;
-  M.top = st + 64; M.bot = groundY; M.h = Math.max(160, M.bot - M.top);
+  M.top = st + 74; M.bot = groundY; M.h = Math.max(160, M.bot - M.top);
   M.px = clamp(Math.round(Math.min(M.h / 92, W / 150)), 2, 6);
   M.L = Math.max(0, (W - 1100) / 2); M.R = W - M.L; M.w = M.R - M.L; M.cx = W / 2;
 }
@@ -3411,11 +3440,11 @@ function mgRestart() { phase = 'idle'; mgRun(); }
 function mgRun() {
   if (phase === 'run') return;
   audioUnlock(); mgReset();
-  phase = 'run'; M.live = true; M.tipT = 5;
+  phase = 'run'; M.live = true; M.tipT = 5; M.ready = reduceMotion ? 0 : .95;
   save.totals.started++;
   $('gTip').textContent = GAMES[S.mode].tip || '';
   const d = GAMES[S.mode]; if (d.begin) d.begin(M);
-  sfx.go(); haptic('MEDIUM');
+  if (M.ready > 0) sfx.count(); else sfx.go(); haptic('MEDIUM');
   syncViews(); focusKb();
 }
 function mgIntro() {
@@ -3436,6 +3465,7 @@ function mgStartHint() { const w = 'start', k = M.sb.length; $('giHint').innerHT
 /* ---------- input ---------- */
 function mgKey(ch) {
   if (phase === 'result') return;
+  if (phase === 'run' && M.ready > 0) return;
   const d = GAMES[S.mode];
   if (phase === 'idle') {
     if (d.idleKey && d.idleKey(ch)) return;
@@ -3457,7 +3487,10 @@ function mgBack() {
   t.typed = Math.max(0, t.typed - 1); if (!t.typed) M.target = null;
   sfx.back();
 }
-function mgGood(ch) { M.keys++; M.hits++; M.events.push({ t: M.t, ok: true }); sfx.key(ch); if (save.eq.effect === 'sparks') spark(); }
+function mgGood(ch) {
+  M.keys++; M.hits++; M.events.push({ t: M.t, ok: true }); sfx.key(ch); if (save.eq.effect === 'sparks') spark();
+  if (M.caret && !reduceMotion) mgBurst(M.caret.x, M.caret.y, M.fever > 0 ? ['#ffd23f', '#ff4dc4', '#4fd1ff'] : [C.main, '#ffffff'], 3, 120, { g: 260, life: .5, sz: 1 });
+}
 function mgMiss() {
   M.keys++; M.events.push({ t: M.t, ok: false });
   sfx.miss(); M.combo = 0; M.flash = .18; M.shake = Math.max(M.shake, .25); haptic('LIGHT');
@@ -3508,13 +3541,21 @@ function mgWord(g, text, typed, x, y, o = {}) {
   if (o.pill !== false) {
     const pl = o.pulse ? 1 + o.pulse * .06 : 1;
     g.save(); g.translate(x0 + w / 2, y); g.scale(pl, pl); g.translate(-(x0 + w / 2), -y);
+    if (o.shadow !== false && !o.bg) { g.fillStyle = 'rgba(0,0,0,.22)'; rr(g, x0 - pad, y - h / 2 + 3, w + pad * 2, h, h * .36); g.fill(); }
     g.fillStyle = o.bg || rgba(C.bg, o.pa ?? .86); rr(g, x0 - pad, y - h / 2, w + pad * 2, h, h * .36); g.fill();
-    if (o.locked) { g.strokeStyle = C.main; g.lineWidth = 2.5; g.stroke(); }
+    if (o.locked) { g.save(); g.shadowColor = C.main; g.shadowBlur = 12; g.strokeStyle = C.main; g.lineWidth = 2.5; g.stroke(); g.restore(); }
     else if (o.ring) { g.strokeStyle = o.ring; g.lineWidth = 2; g.stroke(); }
     g.restore();
   }
   let xx = x0;
-  if (typed > 0) { const a = text.slice(0, typed); g.fillStyle = C.main; g.fillText(a, xx, y); xx += g.measureText(a).width; }
+  if (typed > 0) {
+    const a = text.slice(0, typed - 1), lc = text[typed - 1], pk = o.pulse || 0;
+    g.fillStyle = C.main; g.fillText(a, xx, y); xx += g.measureText(a).width;
+    const lw = g.measureText(lc).width;
+    if (pk > 0) { g.save(); g.translate(xx + lw / 2, y); g.scale(1 + pk * .45, 1 + pk * .45); g.fillText(lc, -lw / 2, 0); g.restore(); } else g.fillText(lc, xx, y);
+    xx += lw;
+  }
+  if (o.locked) M.caret = { x: xx, y };
   g.fillStyle = o.col || C.text; g.fillText(text.slice(typed), xx, y);
   return { w: w + pad * 2, h };
 }
@@ -3534,6 +3575,7 @@ function mgUpdate(dt) {
   const d = GAMES[S.mode];
   if (W && (M.lw !== W || M.lh !== H)) { M.lw = W; M.lh = H; mgLayout(); if (d.layout) d.layout(M); }
   if (M.freeze > 0) { M.freeze -= dt; return; }
+  if (M.ready > 0 && phase === 'run' && !paused) { M.ready -= dt; if (M.ready <= .3 && !M.goS) { M.goS = 1; sfx.go(); } d.update(0, dt, M); return; }
   const run = phase === 'run' && !paused;
   if (run) { M.t += dt; if (M.tipT > 0) M.tipT -= dt; mgFun(dt); }
   if (phase !== 'result') d.update(run ? dt : 0, dt, M);
@@ -3563,6 +3605,14 @@ function mgRender(t) {
   g.globalAlpha = 1;
   g.restore();
   mgFunDraw(g, t);
+  if (M.ready > 0 && phase === 'run') {
+    const go = M.ready <= .3, k = go ? M.ready / .3 : (M.ready - .3) / .65, sc = go ? 1 + (1 - k) * .6 : 1 + k * .3;
+    g.fillStyle = rgba(C.bg, go ? .25 * k : .35); g.fillRect(0, 0, W, H);
+    g.save(); g.globalAlpha = go ? k : 1; g.translate(W / 2, M.top + M.h * .4); g.scale(sc, sc);
+    g.font = `800 ${Math.round(Math.min(64, W / 7))}px ${LOGOF}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.lineWidth = 8; g.lineJoin = 'round'; g.strokeStyle = rgba(C.bg, .9); g.strokeText(go ? 'go!' : 'ready', 0, 0); g.fillStyle = go ? C.main : C.text; g.fillText(go ? 'go!' : 'ready', 0, 0);
+    g.restore();
+  }
   if (M.flash > 0) { const gr = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .3, W / 2, H / 2, Math.max(W, H) * .75); gr.addColorStop(0, rgba(C.err, 0)); gr.addColorStop(1, rgba(C.err, M.flash * .9)); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
 }
 function mgHud(dt) {
@@ -3595,9 +3645,9 @@ function mgEnd(reason) {
   save.history.push({ k: 'game', m: M.id, score: M.score, wpm: Math.round(wpm), acc: Math.round(acc), t: Math.round(T), d: Date.now() });
   if (save.history.length > 300) save.history.splice(0, save.history.length - 300);
   persist();
-  const more = [['game', esc(d.n) + '<br>' + CATS[d.cat].n, true], ...(d.stats ? d.stats(M) : []), ['words', M.words], ['best combo', M.maxCombo], ...(M.fevers ? [['fevers', M.fevers]] : []), ['wpm', Math.round(wpm)], ['time', fmtTime(T)]];
+  const more = [...(d.stats ? d.stats(M) : []), ['words', M.words], ['best combo', M.maxCombo], ...(M.fevers ? [['fevers', M.fevers]] : []), ['wpm', Math.round(wpm)], ['time', fmtTime(T)]];
   showResult({
-    lbl1: d.unit || 'score', val1: M.score, acc, pb: isPb, stars: st, newFrom: oldSt, series: series(M.events, T), kind: 'game', note: reason || M.over || '', failed: '',
+    lbl1: d.unit || 'score', val1: M.score, acc, pb: isPb, stars: st, newFrom: oldSt, title: `${esc(d.n)}<span style="--h:${CATS[d.cat].c}">${CATS[d.cat].n}</span>`, series: series(M.events, T), kind: 'game', note: reason || M.over || '', failed: '',
     more,
     copy: `keyfall ${d.n} · ${d.unit || 'score'} ${fmt(M.score)} · ${Math.round(wpm)} wpm · ${Math.round(acc)}% acc`,
     ctx: { kind: 'game', game: M.id, score: M.score, acc, wpm, T, chars: M.hits, pb: isPb, failed: false, coinBonus: bonus, newStars: st - oldSt, daily, fevers: M.fevers || 0, ...(d.ctx ? d.ctx(M) : {}) },
@@ -3816,6 +3866,7 @@ GAMES.boss = {
     groundStrip(g, fl, shade(C.alt, -.18), shade(C.alt, -.3), 0);
     // hero
     const bob = Math.sin(t * 3) * p * .6;
+    gshadow(g, hx, fl, p * 6);
     spr(g, 'knight', hx, fl + bob, p, { sx: 1 + M.swing * .12, sy: 1 - M.swing * .1 });
     g.save(); g.translate(hx + p * 5, fl - p * 6 + bob); g.rotate(-1.1 + M.swing * 2.2); g.fillStyle = '#e9eef7'; g.fillRect(0, -p, p * 9, p * 2); g.fillStyle = '#8a6a3a'; g.fillRect(-p * 2, -p * 1.5, p * 2, p * 3); g.restore();
     if (M.lives < M.maxLives && M.flash > 0) spr(g, 'knight', hx, fl + bob, p, { white: M.flash * 2 });
@@ -3825,13 +3876,13 @@ GAMES.boss = {
     if (rage) bxx += Math.sin(t * 40) * p * .5;
     const sz = p * (1.6 + Math.min(.8, M.bl * .12));
     if (M.dying > 0) { by += (1.6 - M.dying) * p * 6; g.globalAlpha = clamp(M.dying / 1.6, 0, 1); }
+    if (!M.dying) gshadow(g, bxx, fl, sz * 8);
     spr(g, M.open > .3 ? 'bossO' : 'boss', bxx, by, sz, { pal, white: M.hitT, sx: 1 + M.hitT * .08, sy: 1 - M.hitT * .06 });
     g.globalAlpha = 1;
     if (rage && !M.dying) { const gl = g.createRadialGradient(bxx, by - sz * 8, 4, bxx, by - sz * 8, sz * 16); gl.addColorStop(0, rgba(C.err, .18)); gl.addColorStop(1, rgba(C.err, 0)); g.fillStyle = gl; g.fillRect(bxx - sz * 16, by - sz * 24, sz * 32, sz * 32); }
     // boss hp bar
     if (phase === 'run') {
-      const bw = Math.min(M.w * .5, 360), bxp = M.cx - bw / 2, byp = M.top + 10;
-      mgText(g, BOSSES[M.bl % BOSSES.length][0] + (M.bl >= BOSSES.length ? ' +' + Math.floor(M.bl / BOSSES.length) : ''), M.cx, byp + 4, { size: 12, col: C.sub });
+      const bw = Math.min(M.w * .5, 360), bxp = M.cx - bw / 2, byp = M.top - 4;
       g.fillStyle = rgba(C.text, .12); rr(g, bxp, byp + 14, bw, p * 3, p); g.fill();
       g.fillStyle = rage ? C.err : pal.b; rr(g, bxp, byp + 14, Math.max(0, bw * M.bossHp / M.bossMax), p * 3, p); g.fill();
     }
@@ -3965,7 +4016,7 @@ GAMES.zombie = {
     groundStrip(g, fl, dk ? shade(C.alt, -.1) : '#4a5a3a', dk ? shade(C.alt, -.3) : '#3c4a30', 0);
     // survivor + barricade
     const sx = wx - p * 9 - M.recoil * p;
-    spr(g, 'survivor', sx, fl, p);
+    gshadow(g, sx, fl, p * 4.5); spr(g, 'survivor', sx, fl, p);
     if (M.mz > 0) { prect(g, sx + p * 6, fl - p * 8, p * 3, p * 2, '#ffd23f'); prect(g, sx + p * 7, fl - p * 9, p * 2, p * 4, '#fff6c2'); }
     const hp = M.wall / 100, wcol = hp > .5 ? '#a5713d' : hp > .25 ? '#946232' : '#7a4f2a';
     for (let i = 0; i < 4; i++) { const by = fl - p * (4 + i * 5); if (hp * 4 > i - .5) { prect(g, wx - p * 2 + (i % 2) * p, by - p * 4, p * 5, p * 4, wcol); prect(g, wx - p * 2 + (i % 2) * p, by - p * 4, p * 5, p, shade(wcol, .2)); } }
@@ -3978,6 +4029,7 @@ GAMES.zombie = {
       const pal = z.kind === 'run' ? { c: '#9e4a4a', s: '#9fd07a' } : z.kind === 'brute' ? { c: '#4a4a6a', s: '#7ab35a', d: '#4d7a38' } : null;
       const by = z.y + (walk ? -p * .5 : 0);
       if (z.dying) { spr(g, 'zomb', z.x, z.y, sc, { pal, rot: (1 - z.dying) * 1.5, a: clamp(z.dying, 0, 1), white: z.hitT }); continue; }
+      gshadow(g, z.x, z.y, sc * 4.5);
       spr(g, walk ? 'zomb2' : 'zomb', z.x, by, sc, { pal, flip: false, white: z.hitT, sx: 1 + (z.hitT || 0) * .1 });
     }
     for (const z of M.zs) if (!z.dying) { z.pulse = Math.max(0, (z.pulse || 0) - .08); mgWord(g, z.text, z.typed, z.x, z.y - (z.kind === 'brute' ? p * 26 : p * 19), { locked: M.target === z, ring: z.kind === 'brute' ? C.err : z.kind === 'run' ? '#ffb000' : null, pulse: z.pulse }); }
@@ -4273,7 +4325,7 @@ GAMES.runner = {
     for (const o of M.obs) {
       if (o.kind === 'coin') { const b = Math.sin(t * 5 + o.x * .01) * p; spr(g, 'coin', o.x, o.y + b, p * 1.3, { mid: true }); }
       else if (o.kind === 'bird') spr(g, Math.floor(t * 8) % 2 ? 'bird' : 'bird2', o.x, o.y, p * 1.2, { mid: true, flip: true, a: o.dead ? .4 : 1 });
-      else spr(g, o.kind, o.x, o.y, p * 1.15, { a: o.dead ? .35 : 1, rot: o.dead ? .4 : 0 });
+      else { if (!o.dead) gshadow(g, o.x, o.y, p * 5); spr(g, o.kind, o.x, o.y, p * 1.15, { a: o.dead ? .35 : 1, rot: o.dead ? .4 : 0 }); }
     }
     // runner
     const fr = M.jump > 0 ? 'runj' : (Math.floor(t * (phase === 'run' ? 12 : 6)) % 2 ? 'run1' : 'run2');
@@ -5054,8 +5106,10 @@ GAMES.restaurant = {
     g.fillStyle = dk ? shade(C.bg, -.1) : '#fff3e0'; g.fillRect(0, 0, W, H);
     // wall stripes + window
     g.fillStyle = dk ? rgba(C.text, .04) : '#ffe3c0'; for (let x = 0; x < W; x += p * 16) g.fillRect(x, 0, p * 8, cy);
-    const wx = M.L + M.w * .5; prect(g, wx - p * 22, M.top + p * 4, p * 44, p * 12, dk ? '#2a3a5a' : '#bfe3ff'); prect(g, wx - p, M.top + p * 4, p * 2, p * 12, '#fff');
-    mgText(g, 'keyfall diner', wx, M.top + p * 10, { size: 13, bold: true, col: dk ? '#ffd23f' : '#e84a3a', font: LOGOF });
+    const wx = M.L + M.w * .5, wy0 = M.top + p * 9;
+    prect(g, wx - p * 22, wy0, p * 44, p * 12, dk ? '#2a3a5a' : '#bfe3ff'); prect(g, wx - p, wy0, p * 2, p * 12, dk ? '#3a4a6a' : '#fff'); prect(g, wx - p * 22, wy0 + p * 5, p * 44, p, dk ? '#3a4a6a' : '#fff');
+    g.fillStyle = '#3a2a4a'; rr(g, wx - 72, M.top - 2, 144, p * 7, 8); g.fill();
+    mgText(g, 'keyfall diner', wx, M.top - 2 + p * 3.5, { size: 13, bold: true, col: '#ffd23f', font: LOGOF });
     // customers (behind counter)
     M.seats.forEach((c, i) => {
       prect(g, this.seatX(i) - p * 5, cy - p * 2, p * 10, p * 2, '#c9452a');
