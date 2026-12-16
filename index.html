@@ -1575,7 +1575,7 @@ const SDEF = {
   customText: 'The quick brown fox jumps over the lazy dog. Pack my box with five dozen liquor jugs.', customShuffle: false,
   keyDelay: 0, caseSensitive: true, arcadeMiss: 'strict',
   difficulty: 'normal', quickRestart: 'tab', blind: false, stopOnError: 'off', confidence: 'off', minWpm: 0, minAcc: 0,
-  soundKey: 'thock', keycaps: 'pbt', typingForce: 'medium', releaseSounds: true, stereoKeys: true, room: 'small', pitchVar: 'subtle', customSoundName: '', zoom: 100,
+  soundKey: 'clean', keycaps: 'pbt', typingForce: 'medium', releaseSounds: true, stereoKeys: true, room: 'small', pitchVar: 'subtle', customSoundName: '', zoom: 100,
   soundError: 'thud', volume: 60, muted: false, haptics: true,
   smoothCaret: 'fast', caretStyle: 'line', blinkCaret: true, paceCaret: 'off', paceWpm: 80,
   theme: 'serika dark', font: 'roboto mono', fontSize: 'auto', lines: 3, timerStyle: 'text', liveWpm: false, liveAcc: false,
@@ -1698,6 +1698,7 @@ function noise(d, vol, freq) {
    its own velocity (loudness + brightness), and everything runs through a small bus
    with compression and a room. packs are loudness-matched so switching feels even. */
 const PACKS = {
+  clean:      { n: 'clean', gain: 1.1, tilt: .7, d: 'crisp, tidy and clear. no hiss, no boom, no rattle', tau: .0005, direct: ['lp', 3400, .4], modes: [[300, 7, .75], [640, 9, .6], [1320, 11, .42], [2600, 14, .22]], tick: .06, rel: .2, drive: 1.05, len: .12, rattle: 0 },
   thock:      { n: 'thock', tilt: 2.93, d: 'deep, lubed linears on a foam-filled board. low and buttery', tau: .0012, direct: ['lp', 2600, .6], modes: [[118, 4, .5], [228, 6, .55], [420, 7, .5], [790, 9, .48], [1500, 12, .46], [2600, 14, .36]], tick: .12, rel: .24, drive: 1.6 },
   creamy:     { n: 'creamy', gain: 1.15, tilt: 4.0, d: 'smooth and poppy, like a premium custom board', tau: .0007, direct: ['lp', 5200, .6], modes: [[372, 6, .8], [748, 8, .62], [1490, 10, .52], [2900, 14, .34], [4300, 16, .16]], tick: .18, rel: .34, drive: 1.4 },
   deep:       { n: 'deep', tilt: 4.63, d: 'heavy aluminum case and brass plate. huge, resonant thock', tau: .0016, direct: ['lp', 1800, .55], modes: [[88, 4, .6], [176, 7, .6], [352, 9, .5], [640, 12, .42], [1250, 16, .3], [2400, 16, .2]], tick: .07, rel: .2, drive: 1.8 },
@@ -1749,7 +1750,7 @@ function synthCore(p, kind, pm, seed, sr, keycaps) {
     // 1. excitation: impulse + noise burst (the slider slamming down)
     const tau = p.tau * (rel ? .7 : 1) * (space ? 1.4 : 1);
     const ex = new Float32Array(L), s0 = at(t0);
-    for (let i = s0; i < L; i++) { const t = (i - s0) / sr; ex[i] = nz() * Math.exp(-t / tau); }
+    for (let i = s0; i < L; i++) { const t = (i - s0) / sr; ex[i] = nz() * .7 * Math.exp(-t / tau); }
     ex[s0] += 1.5; if (s0 + 1 < L) ex[s0 + 1] -= .9;
     // 2. resonator bank (case / plate / keycap), each mode rings with decay ~ Q / (pi f)
     const bank = new Float32Array(L);                         // natural balance: higher modes take more energy from the strike
@@ -1777,12 +1778,15 @@ function synthCore(p, kind, pm, seed, sr, keycaps) {
     }
   }
   // presence: mix in a high-passed copy (like a mic EQ) so the clack cuts through the body
-  if (p.tilt) { norm(o); const h = biquad(Float32Array.from(o), 'hp', 900, .7, sr); for (let i = 0; i < L; i++) o[i] += p.tilt * (space ? .45 : 1) * h[i]; }
+  if (p.tilt) { norm(o); const h = biquad(Float32Array.from(o), 'hp', 1200, .7, sr); for (let i = 0; i < L; i++) o[i] += p.tilt * .75 * (space ? .45 : 1) * h[i]; }
+  // clean-up: cut the sub rumble that turns to mud on phone speakers, and tame the ring so presses never smear together
+  biquad(o, 'hp', space ? 70 : 95, .6, sr); biquad(o, 'hp', space ? 70 : 95, .6, sr);
+  { const t1 = at(.035), k2 = 1 / (sr * (space ? .07 : .045)); for (let i = t1; i < L; i++) o[i] *= Math.exp(-(i - t1) * k2); }
   // finishing: tiny fade in/out, gentle saturation for weight, loudness-match
   for (let i = 0; i < at(.0002); i++) o[i] *= i / at(.0002);
   const fade = at(.015); for (let i = 0; i < fade; i++) o[L - 1 - i] *= i / fade;
   norm(o);
-  const dr = p.drive || 1.2, td = Math.tanh(dr);
+  const dr = 1 + ((p.drive || 1.2) - 1) * .35, td = Math.tanh(dr);
   for (let i = 0; i < L; i++) o[i] = Math.tanh(o[i] * dr) / td;
   let e = 0; const n40 = Math.min(L, at(.04)); for (let i = 0; i < n40; i++) e += o[i] * o[i];
   const rms = Math.sqrt(e / n40) || 1, k = Math.min(.2 / rms, .95);
@@ -1843,24 +1847,25 @@ function makeIR(sec) {
   const sr = AC.sampleRate, L = Math.floor(sr * sec), b = AC.createBuffer(2, L, sr);
   for (let c = 0; c < 2; c++) {
     const d = b.getChannelData(c);
-    for (const [ms, g] of [[6, .5], [11, .35], [17, .28], [23, .2], [31, .14]]) { const i = Math.floor(sr * (ms + c * 1.7) / 1000); if (i < L) d[i] += g * (Math.random() < .5 ? -1 : 1); }   // early reflections (desk, walls)
-    for (let i = Math.floor(sr * .012); i < L; i++) d[i] += (Math.random() * 2 - 1) * .35 * Math.pow(1 - i / L, 2.5);
-    lpf(d, 3800, sr);
+    const pre = Math.floor(sr * (.008 + c * .0015));   // smooth, dark room tail with a short pre-delay (no metallic early clicks)
+    for (let i = pre; i < L; i++) { const t = (i - pre) / sr; d[i] += (Math.random() * 2 - 1) * .3 * Math.exp(-t / (sec * .28)) * Math.min(1, t / .004); }
+    lpf(d, 2600, sr); lpf(d, 2600, sr); biquad(d, 'hp', 180, .7, sr);
   }
   return b;
 }
 function bus() {
   if (keyBus) return keyBus;
-  const comp = AC.createDynamicsCompressor();
-  comp.threshold.value = -20; comp.knee.value = 14; comp.ratio.value = 3; comp.attack.value = .002; comp.release.value = .09;
-  keyBus = AC.createGain(); keyBus.gain.value = 1.15;
-  keyBus.connect(comp); comp.connect(master);
+  const comp = AC.createDynamicsCompressor(), hp = AC.createBiquadFilter(), lp = AC.createBiquadFilter();
+  comp.threshold.value = -18; comp.knee.value = 18; comp.ratio.value = 2.5; comp.attack.value = .003; comp.release.value = .12;
+  hp.type = 'highpass'; hp.frequency.value = 75; hp.Q.value = .6; lp.type = 'lowpass'; lp.frequency.value = 11000; lp.Q.value = .5;
+  keyBus = AC.createGain(); keyBus.gain.value = 1.05;
+  keyBus.connect(hp); hp.connect(lp); lp.connect(comp); comp.connect(master);
   return keyBus;
 }
 function ensureReverb() {
   if (S.room === 'off') return 0;
   if (reverbKind !== S.room) { reverb = AC.createConvolver(); reverb.buffer = makeIR(S.room === 'large' ? .8 : .3); reverb.connect(master); reverbKind = S.room; }
-  return S.room === 'large' ? .2 : .11;
+  return S.room === 'large' ? .14 : .065;
 }
 function keyPan(c) {
   if (!c || c === ' ') return 0;
@@ -1889,13 +1894,13 @@ function playKey(c, kind, delay) {
   try {
     const t = AC.currentTime + (delay || 0), v = { off: 0, subtle: .012, lively: .035 }[S.pitchVar] || 0, pan = keyPan(c);
     const vel = clamp((FORCE[S.typingForce] || .95) * (1 + (Math.random() - .5) * .3), .55, 1.25);
-    const bright = 3500 + 12000 * Math.pow(vel, 1.5);
+    const bright = 4200 + 5200 * Math.pow(vel, 1.5);
     if (S.soundKey === 'custom') { if (customBuf) emit(customBuf, t, 1 + rand(-v * 1.5, v * 1.5) - (kind === 'space' ? .08 : 0), vel, pan, bright); return; }
     const pk = buildPack(S.soundKey); if (!pk) return;
     const arr = pk[kind] || pk.key, p = PACKS[S.soundKey], g = (p.gain || 1) * vel;
     emit(arr[kind === 'key' ? keyIndex(c, arr.length) : Math.random() * arr.length | 0], t, 1 + rand(-v, v), g * (kind === 'space' ? 1.08 : 1), pan, bright);
     if (!S.releaseSounds || !pk.rel.length) return;
-    const relBuf = pk.rel[keyIndex(c + '^', pk.rel.length)], relGain = g * (p.rel || .3) * rand(.8, 1.1);
+    const relBuf = pk.rel[keyIndex(c + '^', pk.rel.length)], relGain = g * (p.rel || .3) * .75 * rand(.85, 1.05);
     if (!delay && physKey && performance.now() - physAt < 60) { pendingRel.set(physKey, { relBuf, relGain, pan, bright, at: performance.now() }); physKey = ''; return; }  // real keyboard: wait for the actual key-up
     emit(relBuf, t + rand(.065, .11), 1 + rand(-v, v), relGain, pan, bright * .8);
   } catch (e) {}
@@ -8365,6 +8370,7 @@ $('coinChip').innerHTML = COIN_SVG + '<b data-v="0">0</b>';
 $('coinChip').addEventListener('click', () => { audioUnlock(); setPage('shop'); });
 $('teachBtn').addEventListener('click', () => { audioUnlock(); setPage('teachers'); });
 classroomFromUrl(); syncClassroom();
+try { if (!localStorage.getItem('kf_snd2')) { if (S.soundKey === 'thock') { S.soundKey = 'clean'; persist(); } localStorage.setItem('kf_snd2', '1'); } } catch (e) {}
 if (classOn() && !CLASS_OK.has(S.mode)) S.mode = 'learn';
 applySettings(true);
 syncCoins(false);
