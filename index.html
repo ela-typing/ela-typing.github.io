@@ -86,7 +86,8 @@
 #app[data-page="test"][data-kind="game"][data-phase="run"] #gHud{opacity:1;pointer-events:auto}
 #gScore{font-size:26px;color:var(--main);font-variant-numeric:tabular-nums;min-width:90px;text-shadow:0 1px 8px color-mix(in srgb,var(--bg) 80%,transparent)}
 #gScore small{font-size:14px;color:var(--sub)}
-#gMid{font-size:13px;color:var(--text);background:color-mix(in srgb,var(--bg) 70%,transparent);padding:4px 12px;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46%}
+#gMid{font-size:13px;color:var(--text);background:color-mix(in srgb,var(--bg) 70%,transparent);padding:4px 12px;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46%;min-width:0;flex:0 1 auto}
+.gR{flex:none}
 #gMid:empty{display:none}
 .gR{display:flex;align-items:center;gap:8px;min-width:90px;justify-content:flex-end}
 #gLives{display:flex;gap:4px}
@@ -144,7 +145,7 @@
 #gScore{transform-origin:left center}
 #gCombo .fm{display:inline-block;width:46px;height:5px;border-radius:3px;background:color-mix(in srgb,var(--sub) 30%,transparent);vertical-align:middle;margin-left:6px;overflow:hidden}
 #gCombo .fm i{display:block;height:100%;background:linear-gradient(90deg,#ffd23f,#ff4dc4);border-radius:3px;transition:width .2s ease}
-#gCombo .fv{background:linear-gradient(90deg,#ff4d6d,#ffd23f,#7bd65a,#4fd1ff,#c77dff);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800;letter-spacing:.04em;animation:fvP .5s ease-in-out infinite alternate}
+#gCombo .fv{color:color-mix(in srgb,#ffb300 72%,var(--text));font-weight:800;letter-spacing:.04em}
 @keyframes fvP{to{filter:brightness(1.4)}}
 .rstars{display:flex;justify-content:center;align-items:flex-end;gap:12px;margin:0 0 10px}
 .rstars i{width:40px;height:38px;background:color-mix(in srgb,var(--sub) 28%,transparent);clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
@@ -828,6 +829,7 @@ html[data-skin="spooky"] .cfg,html[data-skin="spooky"] .coinchip,html[data-skin=
 @media (max-width:520px){html[data-skin="terminal"] .lt{font-size:18px}html[data-skin="terminal"] .lt::after{content:none}}
 html[data-skin="pixel"] .stcol input::-webkit-color-swatch{border-radius:0}
 html[data-skin="terminal"] .stcol input::-webkit-color-swatch{border-radius:2px}
+html[data-skin="terminal"] #app[data-page="test"]:is([data-kind="game"],[data-kind="arcade"])::after{display:none}
 
 /* ===== themes, part two: favorites, free theme of the day, full screen gallery, theme studio ===== */
 .tc2s{max-width:calc(100% - 32px)}
@@ -4256,6 +4258,20 @@ function prect(g, x, y, w, h, col) { const p = M.px; g.fillStyle = col; g.fillRe
 function shade(c, k) { const [r, g, b] = hex(c); const f = v => Math.round(clamp(k < 0 ? v * (1 + k) : v + (255 - v) * k, 0, 255)); return '#' + [f(r), f(g), f(b)].map(v => v.toString(16).padStart(2, '0')).join(''); }
 function blend(a, b, t) { const A = hex(a), B = hex(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); }
 const isDark = () => { const [r, g, b] = hex(C.bg); return r * .3 + g * .59 + b * .11 < 128; };
+/* the palette the games draw with. it is the theme's own colors, except in a game whose scene is always dark
+   (space, zombies, rhythm) while a light theme is on: there the score, labels and hints switch to light-on-dark
+   so they can still be read */
+const GC = {}, GC_DARK = { bg: '#151623', alt: '#23263a', sub: '#9aa1c2', main: '#ffd166', text: '#f1f2fa', err: '#ff6b81', errx: '#ff6b81' };
+const gcLum = c => { const [r, g, b] = hex(c).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * r + .7152 * g + .0722 * b; };
+const gcContrast = (a, b) => { const x = gcLum(a), y = gcLum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+function mgInk() {
+  const d = isGame() ? GAMES[S.mode] : null, need = !!(d && d.dark && !isDark());
+  const key = (need ? 'd' : 't') + C.bg + C.alt + C.sub + C.main + C.text + C.err;
+  if (GC._k === key) return;
+  Object.assign(GC, C, need ? GC_DARK : null); GC._k = key;
+  if (need && gcContrast(C.main, GC_DARK.bg) >= 7.5) GC.main = C.main;      // keep the theme's accent only when it is bright enough to read on a dark scene
+  for (const id of ['gHud', 'gTip', 'gBtns']) { const el = $(id); if (!el) continue; for (const k of ['bg', 'alt', 'sub', 'main', 'text', 'err']) { if (need) el.style.setProperty('--' + k, GC[k]); else el.style.removeProperty('--' + k); } }
+}
 
 /* ---------- word helpers ---------- */
 const MGW = (() => {
@@ -4305,6 +4321,7 @@ function mgLayout() {
 }
 function mgReset() {
   const d = GAMES[S.mode];
+  mgInk();
   Object.keys(M).forEach(k => delete M[k]);
   Object.assign(M, { id: S.mode, live: false, t: 0, score: 0, shown: 0, combo: 0, maxCombo: 0, lives: d.lives || 0, maxLives: d.lives || 0, lvl: 0,
     keys: 0, hits: 0, words: 0, events: [], target: null, parts: [], floats: [], shake: 0, freeze: 0, flash: 0, over: '', sb: '', hud: '', tipT: 0, stats: {} });
@@ -4376,7 +4393,7 @@ function mgBack() {
 }
 function mgGood(ch) {
   M.keys++; M.hits++; M.events.push({ t: M.t, ok: true }); sfx.key(ch); if (save.eq.effect === 'sparks') spark();
-  if (M.caret && !reduceMotion) mgBurst(M.caret.x, M.caret.y, M.fever > 0 ? ['#ffd23f', '#ff4dc4', '#4fd1ff'] : [C.main, '#ffffff'], 3, 120, { g: 260, life: .5, sz: 1 });
+  if (M.caret && !reduceMotion) mgBurst(M.caret.x, M.caret.y, M.fever > 0 ? ['#ffd23f', '#ffffff'] : [GC.main, '#ffffff'], 3, 120, { g: 260, life: .5, sz: 1 });
 }
 function mgMiss() {
   M.keys++; M.events.push({ t: M.t, ok: false });
@@ -4401,7 +4418,7 @@ function mgLock(ch) {
 function mgScore(n, x, y, col) {
   const mult = (1 + Math.min(1, M.combo / 40)) * (M.fever > 0 ? 2 : 1) * (M.pm || 1) * (M.dbl > 0 ? 2 : 1);
   n = Math.round(n * mult); M.score += n;
-  if (x != null) { mgFloat('+' + n, x, y, M.fever > 0 ? '#ffd23f' : col || C.main); if (M.fever > 0) mgBurst(x, y, ['#ff4d6d', '#ffd23f', '#7bd65a', '#4fd1ff', '#c77dff'], 8, 200, { g: 200 }); }
+  if (x != null) { mgFloat('+' + n, x, y, M.fever > 0 ? '#ffd23f' : col || GC.main); if (M.fever > 0) mgBurst(x, y, ['#ffd23f', '#ffe9a8'], 4, 160, { g: 200 }); }
   return n;
 }
 function mgHurt(n = 1) {
@@ -4419,7 +4436,7 @@ function mgBurst(x, y, col, n = 12, sp = 220, o = {}) {
   }
   for (const p of M.parts) if (!p.max) p.max = p.life;
 }
-function mgFloat(txt, x, y, col, size) { M.floats.push({ txt, x, y, col: col || C.main, size: size || 1, life: .9, max: .9 }); }
+function mgFloat(txt, x, y, col, size) { M.floats.push({ txt, x, y, col: col || GC.main, size: size || 1, life: .9, max: .9 }); }
 function mgWord(g, text, typed, x, y, o = {}) {
   const f = Math.round(fs * (o.scale || 1));
   g.font = `${o.bold ? 700 : 500} ${f}px ${FONTS[S.font]}`; g.textBaseline = 'middle'; g.textAlign = 'left';
@@ -4431,32 +4448,32 @@ function mgWord(g, text, typed, x, y, o = {}) {
     g.save(); g.translate(x0 + w / 2, y); g.scale(pl, pl); g.translate(-(x0 + w / 2), -y);
     const rad = bs === 'pixel' ? 0 : bs === 'candy' ? h / 2 : h * .36, bx0 = x0 - pad, by0 = y - h / 2, bw = w + pad * 2;
     if (o.shadow !== false && !o.bg) { g.fillStyle = bs === 'pixel' ? '#000' : bs === 'candy' ? '#ff8fc8' : 'rgba(0,0,0,.22)'; rr(g, bx0 + (bs === 'pixel' ? 3 : 0), by0 + 3, bw, h, rad); g.fill(); }
-    g.fillStyle = o.bg || (bs === 'pixel' ? '#1d1828' : bs === 'candy' ? '#ffd6ec' : bs === 'glass' ? 'rgba(255,255,255,.16)' : bs === 'neon' ? '#0b0718' : bs === 'gold' ? '#1d1608' : rgba(C.bg, o.pa ?? .86)); rr(g, bx0, by0, bw, h, rad); g.fill();
+    g.fillStyle = o.bg || (bs === 'pixel' ? '#1d1828' : bs === 'candy' ? '#ffd6ec' : bs === 'glass' ? 'rgba(255,255,255,.16)' : bs === 'neon' ? '#0b0718' : bs === 'gold' ? '#1d1608' : rgba(GC.bg, o.pa ?? .86)); rr(g, bx0, by0, bw, h, rad); g.fill();
     if (bs && !o.bg) { g.save(); g.lineWidth = bs === 'glass' ? 1 : 2; g.strokeStyle = bs === 'pixel' ? '#e8e6f0' : bs === 'neon' ? '#ff4fd8' : bs === 'gold' ? '#ffcf4a' : bs === 'glass' ? 'rgba(255,255,255,.5)' : 'rgba(0,0,0,0)'; if (bs === 'neon') { g.shadowColor = '#ff4fd8'; g.shadowBlur = 10; } g.stroke(); g.restore(); }
-    if (o.locked) { g.save(); g.shadowColor = C.main; g.shadowBlur = 12; g.strokeStyle = C.main; g.lineWidth = 2.5; g.stroke(); g.restore(); }
+    if (o.locked) { g.save(); g.shadowColor = GC.main; g.shadowBlur = 12; g.strokeStyle = GC.main; g.lineWidth = 2.5; g.stroke(); g.restore(); }
     else if (o.ring) { g.strokeStyle = o.ring; g.lineWidth = 2; g.stroke(); }
     g.restore();
   }
   let xx = x0;
   if (typed > 0) {
     const a = text.slice(0, typed - 1), lc = text[typed - 1], pk = o.pulse || 0;
-    g.fillStyle = bs === 'candy' ? '#ff2e8a' : bs === 'neon' ? '#7cf3ff' : bs === 'gold' ? '#ffcf4a' : C.main; g.fillText(a, xx, y); xx += g.measureText(a).width;
+    g.fillStyle = bs === 'candy' ? '#ff2e8a' : bs === 'neon' ? '#7cf3ff' : bs === 'gold' ? '#ffcf4a' : GC.main; g.fillText(a, xx, y); xx += g.measureText(a).width;
     const lw = g.measureText(lc).width;
     if (pk > 0) { g.save(); g.translate(xx + lw / 2, y); g.scale(1 + pk * .45, 1 + pk * .45); g.fillText(lc, -lw / 2, 0); g.restore(); } else g.fillText(lc, xx, y);
     xx += lw;
   }
   if (o.locked) M.caret = { x: xx, y };
-  g.fillStyle = o.col || (bs === 'candy' ? '#6a2a4a' : bs === 'gold' ? '#fff6df' : bs === 'pixel' || bs === 'neon' ? '#e8e6f0' : C.text); g.fillText(text.slice(typed), xx, y);
+  g.fillStyle = o.col || (bs === 'candy' ? '#6a2a4a' : bs === 'gold' ? '#fff6df' : bs === 'pixel' || bs === 'neon' ? '#e8e6f0' : GC.text); g.fillText(text.slice(typed), xx, y);
   return { w: w + pad * 2, h };
 }
 function mgText(g, txt, x, y, o = {}) {
   const f = Math.round((o.size || 14) * (o.k ?? 1));
   g.font = `${o.bold ? 700 : 500} ${f}px ${o.font || UIFONT}`; g.textAlign = o.align || 'center'; g.textBaseline = 'middle';
   if (o.shadow) { g.fillStyle = o.shadow; g.fillText(txt, x + 2, y + 2); }
-  g.fillStyle = o.col || C.text; g.fillText(txt, x, y);
+  g.fillStyle = o.col || GC.text; g.fillText(txt, x, y);
 }
 function heartsRow(g, x, y, n, max, s) {
-  for (let i = 0; i < max; i++) spr(g, 'heart', x + i * 9 * s, y, s, { pal: i < n ? null : { r: rgba(C.sub, .35), p: rgba(C.sub, .35), w: rgba(C.sub, .35) } });
+  for (let i = 0; i < max; i++) spr(g, 'heart', x + i * 9 * s, y, s, { pal: i < n ? null : { r: rgba(GC.sub, .35), p: rgba(GC.sub, .35), w: rgba(GC.sub, .35) } });
 }
 
 /* ---------- loop ---------- */
@@ -4480,8 +4497,9 @@ function mgUpdate(dt) {
 }
 function mgRender(t) {
   const g = ctx;
+  mgInk();
   g.setTransform(DPR, 0, 0, DPR, 0, 0);
-  g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
+  g.fillStyle = GC.bg; g.fillRect(0, 0, W, H);
   if (!isGame() || page !== 'test' || phase === 'result') return;
   const d = GAMES[S.mode];
   g.save();
@@ -4492,28 +4510,27 @@ function mgRender(t) {
   g.globalAlpha = 1;
   for (const f of M.floats) {
     const k = f.life / f.max; g.globalAlpha = clamp(k * 1.6, 0, 1);
-    mgText(g, f.txt, f.x, f.y, { size: 15 * f.size + (1 - k) * 2, col: f.col, bold: true, shadow: rgba(C.bg, .7) });
+    mgText(g, f.txt, f.x, f.y, { size: 15 * f.size + (1 - k) * 2, col: f.col, bold: true, shadow: rgba(GC.bg, .7) });
   }
   g.globalAlpha = 1;
-  mgWinterDraw(g);
   g.restore();
   mgPowerDraw(g, t);
   mgFunDraw(g, t);
   if (M.ready > 0 && phase === 'run') {
     const go = M.ready <= .3, k = go ? M.ready / .3 : (M.ready - .3) / .65, sc = go ? 1 + (1 - k) * .6 : 1 + k * .3;
-    g.fillStyle = rgba(C.bg, go ? .25 * k : .35); g.fillRect(0, 0, W, H);
+    g.fillStyle = rgba(GC.bg, go ? .25 * k : .35); g.fillRect(0, 0, W, H);
     g.save(); g.globalAlpha = go ? k : 1; g.translate(W / 2, M.top + M.h * .4); g.scale(sc, sc);
     g.font = `800 ${Math.round(Math.min(64, W / 7))}px ${LOGOF}`; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.lineWidth = 8; g.lineJoin = 'round'; g.strokeStyle = rgba(C.bg, .9); g.strokeText(go ? 'go!' : 'ready', 0, 0); g.fillStyle = go ? C.main : C.text; g.fillText(go ? 'go!' : 'ready', 0, 0);
+    g.lineWidth = 8; g.lineJoin = 'round'; g.strokeStyle = rgba(GC.bg, .9); g.strokeText(go ? 'go!' : 'ready', 0, 0); g.fillStyle = go ? GC.main : GC.text; g.fillText(go ? 'go!' : 'ready', 0, 0);
     g.restore();
   }
-  if (M.flash > 0) { const gr = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .3, W / 2, H / 2, Math.max(W, H) * .75); gr.addColorStop(0, rgba(C.err, 0)); gr.addColorStop(1, rgba(C.err, M.flash * .9)); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
+  if (M.flash > 0) { const gr = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .3, W / 2, H / 2, Math.max(W, H) * .75); gr.addColorStop(0, rgba(GC.err, 0)); gr.addColorStop(1, rgba(GC.err, M.flash * .9)); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
 }
 function mgHud(dt) {
   M.shown += (M.score - M.shown) * damp(12, dt); if (Math.abs(M.score - M.shown) < .5) M.shown = M.score;
   const d = GAMES[S.mode];
   setH($('gScore'), 'gs', d.scoreText ? d.scoreText(M) : fmt(M.shown));
-  setH($('gMid'), 'gm', M.hud || '');
+  setH($('gMid'), 'gm', M.maxLives && W < 480 ? (M.hud || '').split(' · ')[0] : M.hud || '');      // on a phone the hearts need the room, so keep only the first part
   setH($('gLives'), 'gl', M.maxLives ? '<i class="gh"></i>'.repeat(Math.max(0, M.lives)) + '<i class="gh off"></i>'.repeat(Math.max(0, M.maxLives - M.lives)) : '');
   setH($('gCombo'), 'gc', M.fever > 0 ? `<b class="fv">fever x2</b> ${Math.ceil(M.fever)}s` : M.combo >= 2 ? `<b>${M.combo}</b> combo <i class="fm"><i style="width:${Math.round((M.combo % FEVER_AT) / FEVER_AT * 100)}%"></i></i>` : '');
   if (M.score - (M.lastS || 0) >= 10) { const e = $('gScore'); e.classList.remove('bump'); void e.offsetWidth; e.classList.add('bump'); }
@@ -4638,10 +4655,10 @@ function mgPowerDraw(g, t) {
   const act = []; if (M.slow > 0) act.push(['slow', M.slow, 6]); if (M.dbl > 0) act.push(['double', M.dbl, 10]);
   act.forEach(([k, v, mx], i) => {
     const [col, name] = POWERS[k], x = M.L + 12, y = M.top + 6 + i * 26, w = 120;
-    g.fillStyle = rgba(C.bg, .8); rr(g, x, y, w, 20, 10); g.fill(); g.fillStyle = rgba(col, .35); rr(g, x, y, w * v / mx, 20, 10); g.fill();
-    mgText(g, name, x + 10, y + 10, { size: 11.5, col: C.text, align: 'left', bold: true });
+    g.fillStyle = rgba(GC.bg, .8); rr(g, x, y, w, 20, 10); g.fill(); g.fillStyle = rgba(col, .35); rr(g, x, y, w * v / mx, 20, 10); g.fill();
+    mgText(g, name, x + 10, y + 10, { size: 11.5, col: GC.text, align: 'left', bold: true });
   });
-  if (M.slow > 0) { g.fillStyle = `rgba(79,209,255,${.06 + .03 * Math.sin(t * 4)})`; g.fillRect(0, 0, W, H); }
+  if (M.slow > 0) { g.fillStyle = `rgba(79,209,255,${.05 * Math.min(1, M.slow)})`; g.fillRect(0, 0, W, H); }      // a steady cool tint while time is slowed
 }
 
 $('giExtra').addEventListener('click', e => { const b = e.target.closest('[data-gdiff]'); if (!b) return; audioUnlock(); setGDiff(S.mode, +b.dataset.gdiff); sfx.key(); haptic('LIGHT'); mgIdle(); });
@@ -4654,7 +4671,7 @@ function stars(g, seed, n, top, bot, t, tw) {
   for (let i = 0; i < n; i++) {
     const x = r() * W, y = top - 40 + r() * (bot - top + 40), ph = r() * 6;
     g.globalAlpha = .35 + .45 * (tw ? (Math.sin(t * 2 + ph) * .5 + .5) : r());
-    g.fillStyle = C.text; g.fillRect(Math.round(x / p) * p, Math.round(y / p) * p, p * (r() < .15 ? 2 : 1), p * (r() < .15 ? 2 : 1));
+    g.fillStyle = GC.text; g.fillRect(Math.round(x / p) * p, Math.round(y / p) * p, p * (r() < .15 ? 2 : 1), p * (r() < .15 ? 2 : 1));
   }
   g.globalAlpha = 1;
 }
@@ -4753,7 +4770,7 @@ GAMES.boss = {
     if (o.armor) { o.armor = 0; o.text = mgPick(4, 6, mgAvoid()); o.typed = 0; mgFloat('shield broken!', o.x, o.y - 30, '#4fd1ff'); gsfx.hit(); mgBurst(o.x, o.y, ['#4fd1ff', '#ffffff'], 14, 240, { g: 0 }); return; }
     o.st = 'back'; o.bt = 0; o.fx = o.x; o.fy = o.y;
     M.swing = 1; gsfx.hit(); haptic('LIGHT');
-    mgBurst(o.x, o.y, [C.main, '#fff'], 8, 160, { g: 0 });
+    mgBurst(o.x, o.y, [GC.main, '#fff'], 8, 160, { g: 0 });
   },
   onMiss() {},
   update(dt, rdt, M) {
@@ -4775,7 +4792,7 @@ GAMES.boss = {
       const text = big ? mgPick(7, 10, mgAvoid()) : mgPick(band[0], band[1], mgAvoid());
       const dur = Math.max(2.6, (big ? 8.5 : 6.6) - L * .55 - Math.min(1.2, t / 60)) * (rage ? .85 : 1);
       const triple = L >= 1 && !big && M.fired % 5 === 0, armor = L >= 2 && !big && !triple && M.fired % 7 === 3;
-      if (triple) { const av = mgAvoid(); for (let q = 0; q < 3; q++) { const w2 = mgPick(3, 4, av); av.add(w2[0]); M.orbs.push({ text: w2, typed: 0, st: 'go', k: -q * .06, dur: dur * 1.1, arc: (.12 + q * .17) * M.h, x: bx, y: fl - 40, wob: rand(0, 6), tri: 1 }); } mgFloat('triple shot!', bx, fl - M.px * 30, C.err, 1.1); }
+      if (triple) { const av = mgAvoid(); for (let q = 0; q < 3; q++) { const w2 = mgPick(3, 4, av); av.add(w2[0]); M.orbs.push({ text: w2, typed: 0, st: 'go', k: -q * .06, dur: dur * 1.1, arc: (.12 + q * .17) * M.h, x: bx, y: fl - 40, wob: rand(0, 6), tri: 1 }); } mgFloat('triple shot!', bx, fl - M.px * 30, GC.err, 1.1); }
       else M.orbs.push({ text, typed: 0, st: 'go', k: 0, dur: armor ? dur * 1.25 : dur, big, armor: armor ? 1 : 0, arc: rand(.15, .5) * M.h, x: bx, y: fl - 40, wob: rand(0, 6) });
       M.open = 1; M.spawn = Math.max(.9, 2.3 - L * .25 - t / 70) * rand(.85, 1.2);
       gsfx.laser();
@@ -4785,7 +4802,7 @@ GAMES.boss = {
         o.k += dt / o.dur;
         const sx = bx - p * 10, sy = fl - p * 10, ex = hx + p * 6, ey = fl - p * 8;
         o.x = sx + (ex - sx) * o.k; o.y = sy + (ey - sy) * o.k - Math.sin(o.k * Math.PI) * o.arc;
-        if (o.k >= 1) { o.dead = true; if (M.target === o) M.target = null; mgBurst(o.x, o.y, [C.err, '#fff', '#ffb000'], 18, 260); mgHurt(); }
+        if (o.k >= 1) { o.dead = true; if (M.target === o) M.target = null; mgBurst(o.x, o.y, [GC.err, '#fff', '#ffb000'], 18, 260); mgHurt(); }
       } else if (o.st === 'back') {
         o.bt += dt / .32;
         const ex = bx, ey = fl - p * 9;
@@ -4794,15 +4811,15 @@ GAMES.boss = {
           o.dead = true;
           const dmg = o.text.length * (o.big ? 2 : 1);
           M.bossHp -= dmg; M.hitT = 1; M.freeze = o.big ? .09 : .045; M.shake = Math.max(M.shake, o.big ? .6 : .32);
-          mgScore(dmg * 10, bx, fl - p * 22, C.main);
-          mgBurst(ex, ey, [this.pal(M).b, '#fff', C.main], o.big ? 26 : 14, 280);
+          mgScore(dmg * 10, bx, fl - p * 22, GC.main);
+          mgBurst(ex, ey, [this.pal(M).b, '#fff', GC.main], o.big ? 26 : 14, 280);
           sfx.kill(M.combo); haptic('MEDIUM');
           if (M.bossHp <= 0) {
             M.bossHp = 0; M.dying = 1.6; M.kills++; M.freeze = .16; M.shake = 1;
             for (const q of M.orbs) q.dead = true; M.target = null;
             mgScore(150 + 100 * L, bx, fl - p * 30, '#ffd23f'); M.lives = Math.min(M.maxLives, M.lives + 1);
             sfx.bomb(); sfx.levelup(); haptic('HEAVY'); confetti(60);
-          } else if (M.bossHp / M.bossMax < .4 && (M.bossHp + dmg) / M.bossMax >= .4) { mgFloat('it is angry!', bx, fl - p * 28, C.err, 1.2); sfx.boss(); }
+          } else if (M.bossHp / M.bossMax < .4 && (M.bossHp + dmg) / M.bossMax >= .4) { mgFloat('it is angry!', bx, fl - p * 28, GC.err, 1.2); sfx.boss(); }
         }
       }
     }
@@ -4810,10 +4827,10 @@ GAMES.boss = {
   },
   draw(g, t, M) {
     const p = M.px, fl = this.floor(), hx = this.heroX(), bx = this.bossXp(), dk = isDark();
-    skyGrad(g, M.top, fl, shade(C.bg, dk ? -.25 : -.06), blend(C.bg, C.alt, .8));
-    stars(g, 7, 40, M.top, fl - 80, t, true);
+    skyGrad(g, M.top, fl, shade(GC.bg, dk ? -.25 : -.06), blend(GC.bg, GC.alt, .8));
+    if (dk) stars(g, 7, 40, M.top, fl - 80, t, true);
     // castle wall
-    const wall = blend(C.alt, C.bg, .25), wy = fl - Math.min(M.h * .55, p * 46);
+    const wall = blend(GC.alt, GC.bg, .25), wy = fl - Math.min(M.h * .55, p * 46);
     g.fillStyle = wall; g.fillRect(0, wy, W, fl - wy);
     for (let x = 0; x < W; x += p * 16) g.fillRect(x, wy - p * 6, p * 9, p * 6);
     g.fillStyle = shade(wall, -.12);
@@ -4825,7 +4842,7 @@ GAMES.boss = {
       prect(g, tx - p * 2, wy + p * (6 - fk), p * 4, p * 4, '#ff7a1a'); prect(g, tx - p, wy + p * (5 - fk), p * 2, p * 3, '#ffd23f');
       const gl = g.createRadialGradient(tx, wy + p * 7, 2, tx, wy + p * 7, p * 30); gl.addColorStop(0, 'rgba(255,170,60,.22)'); gl.addColorStop(1, 'rgba(255,170,60,0)'); g.fillStyle = gl; g.fillRect(tx - p * 30, wy - p * 23, p * 60, p * 60);
     }
-    groundStrip(g, fl, shade(C.alt, -.18), shade(C.alt, -.3), 0);
+    groundStrip(g, fl, shade(GC.alt, -.18), shade(GC.alt, -.3), 0);
     // hero
     const bob = Math.sin(t * 3) * p * .6;
     gshadow(g, hx, fl, p * 6);
@@ -4841,16 +4858,16 @@ GAMES.boss = {
     if (!M.dying) gshadow(g, bxx, fl, sz * 8);
     spr(g, M.open > .3 ? 'bossO' : 'boss', bxx, by, sz, { pal, white: M.hitT, sx: 1 + M.hitT * .08, sy: 1 - M.hitT * .06 });
     g.globalAlpha = 1;
-    if (rage && !M.dying) { const gl = g.createRadialGradient(bxx, by - sz * 8, 4, bxx, by - sz * 8, sz * 16); gl.addColorStop(0, rgba(C.err, .18)); gl.addColorStop(1, rgba(C.err, 0)); g.fillStyle = gl; g.fillRect(bxx - sz * 16, by - sz * 24, sz * 32, sz * 32); }
+    if (rage && !M.dying) { const gl = g.createRadialGradient(bxx, by - sz * 8, 4, bxx, by - sz * 8, sz * 16); gl.addColorStop(0, rgba(GC.err, .18)); gl.addColorStop(1, rgba(GC.err, 0)); g.fillStyle = gl; g.fillRect(bxx - sz * 16, by - sz * 24, sz * 32, sz * 32); }
     // boss hp bar
     if (phase === 'run') {
       const bw = Math.min(M.w * .5, 360), bxp = M.cx - bw / 2, byp = M.top - 4;
-      g.fillStyle = rgba(C.text, .12); rr(g, bxp, byp + 14, bw, p * 3, p); g.fill();
-      g.fillStyle = rage ? C.err : pal.b; rr(g, bxp, byp + 14, Math.max(0, bw * M.bossHp / M.bossMax), p * 3, p); g.fill();
+      g.fillStyle = rgba(GC.text, .12); rr(g, bxp, byp + 14, bw, p * 3, p); g.fill();
+      g.fillStyle = rage ? GC.err : pal.b; rr(g, bxp, byp + 14, Math.max(0, bw * M.bossHp / M.bossMax), p * 3, p); g.fill();
     }
     // orbs
     for (const o of M.orbs) {
-      const r = p * (o.big ? 5 : o.tri ? 2.6 : 3.2), col = o.st === 'back' ? C.main : o.big ? '#ff7a1a' : o.armor ? '#4fd1ff' : pal.b;
+      const r = p * (o.big ? 5 : o.tri ? 2.6 : 3.2), col = o.st === 'back' ? GC.main : o.big ? '#ff7a1a' : o.armor ? '#4fd1ff' : pal.b;
       if (o.armor && o.st === 'go') { g.strokeStyle = '#4fd1ff'; g.lineWidth = 2.5; g.beginPath(); g.arc(o.x, o.y, r * 1.9 + Math.sin(t * 8) * 1.5, 0, 7); g.stroke(); }
       const gl = g.createRadialGradient(o.x, o.y, 1, o.x, o.y, r * 3); gl.addColorStop(0, rgba(col, .55)); gl.addColorStop(1, rgba(col, 0)); g.fillStyle = gl; g.fillRect(o.x - r * 3, o.y - r * 3, r * 6, r * 6);
       prect(g, o.x - r, o.y - r * .6, r * 2, r * 1.2, col); prect(g, o.x - r * .6, o.y - r, r * 1.2, r * 2, col); prect(g, o.x - r * .4, o.y - r * .4, r * .7, r * .7, '#fff');
@@ -4858,8 +4875,8 @@ GAMES.boss = {
     }
     if (M.banner > 0 && phase === 'run') {
       const k = clamp(M.banner / 2.2, 0, 1), a = Math.min(1, k * 4, (1 - k) * 6 + .2);
-      g.globalAlpha = a; mgText(g, M.bl ? 'a new challenger' : 'boss fight', M.cx, M.top + M.h * .32, { size: 13, col: C.sub });
-      mgText(g, BOSSES[M.bl % BOSSES.length][0], M.cx, M.top + M.h * .32 + 26, { size: 30, col: pal.b, bold: true, shadow: rgba(C.bg, .8), font: LOGOF });
+      g.globalAlpha = a; mgText(g, M.bl ? 'a new challenger' : 'boss fight', M.cx, M.top + M.h * .32, { size: 13, col: GC.sub });
+      mgText(g, BOSSES[M.bl % BOSSES.length][0], M.cx, M.top + M.h * .32 + 26, { size: 30, col: pal.b, bold: true, shadow: rgba(GC.bg, .8), font: LOGOF });
       g.globalAlpha = 1;
     }
   },
@@ -4921,7 +4938,7 @@ defSpr('survivor', { k: OUT, s: '#f2c39b', h: '#5a3a22', j: '#3f7fd9', p: '#2c35
   '.kkk.kkk..',
 ]);
 GAMES.zombie = {
-  n: 'zombie defense', cat: 'action', diff: 'medium', lives: 0, unit: 'score',
+  n: 'zombie defense', cat: 'action', diff: 'medium', lives: 0, unit: 'score', dark: true,
   d: 'hold the barricade. every word is a shot',
   rule: 'zombies shamble toward your <b>barricade</b>. type the word on a zombie to shoot it. if they reach the wall they start breaking it.',
   tip: 'type a zombie’s word to shoot it',
@@ -4959,7 +4976,7 @@ GAMES.zombie = {
         const band = mgBand(Math.floor(W8 / 2));
         const text = kind === 'run' || kind === 'crawl' ? mgPick(3, 4, mgAvoid()) : kind === 'brute' || kind === 'giant' ? mgPick(6, 9, mgAvoid()) : mgPick(band[0], band[1], mgAvoid());
         const travel = Math.max(6, 12.5 - W8 * .75) * (kind === 'run' ? .55 : kind === 'crawl' ? .45 : kind === 'brute' ? 1.5 : kind === 'giant' ? 2.4 : 1);
-        if (kind === 'giant') { mgFloat('a giant is coming!', M.cx, M.top + M.h * .3, C.err, 1.3); sfx.boss(); }
+        if (kind === 'giant') { mgFloat('a giant is coming!', M.cx, M.top + M.h * .3, GC.err, 1.3); sfx.boss(); }
         M.zs.push({ text, typed: 0, kind, hp: kind === 'brute' ? 2 : kind === 'giant' ? 4 : 1, x: W + p * 10, dy: rand(0, p * 6), y: this.floor(), v: (W + p * 10 - wx) / travel, ph: rand(0, 6), kb: 0 });
       }
     } else if (!M.zs.length) { mgScore(100 * W8, M.cx, M.top + M.h * .4, '#ffd23f'); sfx.wave(); this.nextWave(M); return; }
@@ -4974,14 +4991,15 @@ GAMES.zombie = {
   },
   draw(g, t, M) {
     const p = M.px, fl = this.floor(), wx = this.wallX(), dk = isDark();
-    skyGrad(g, M.top, fl, dk ? shade(C.bg, -.3) : '#3c3a63', dk ? blend(C.bg, '#3b2a4a', .5) : '#8a6a8f');
+    skyGrad(g, M.top, fl, dk ? shade(GC.bg, -.3) : '#3c3a63', dk ? blend(GC.bg, '#3b2a4a', .5) : '#8a6a8f');
     stars(g, 3, 30, M.top, fl - 100, t, true);
     const mx = M.L + M.w * .78, my = M.top + M.h * .22, mr = p * 9;
     g.fillStyle = 'rgba(255,240,200,.12)'; g.beginPath(); g.arc(mx, my, mr * 2.2, 0, 7); g.fill();
     prect(g, mx - mr, my - mr * .7, mr * 2, mr * 1.4, '#f5eccf'); prect(g, mx - mr * .7, my - mr, mr * 1.4, mr * 2, '#f5eccf'); prect(g, mx + mr * .1, my - mr * .4, p * 2, p * 2, '#d9cfaf');
-    ridge(g, 11, fl - p * 14, p * 22, p * 6, dk ? shade(C.alt, -.35) : '#2e2b48', 0);
-    ridge(g, 12, fl - p * 4, p * 10, p * 4, dk ? shade(C.alt, -.2) : '#3a3456', 0);
-    groundStrip(g, fl, dk ? shade(C.alt, -.1) : '#4a5a3a', dk ? shade(C.alt, -.3) : '#3c4a30', 0);
+    ridge(g, 11, fl - p * 14, p * 22, p * 6, dk ? shade(GC.alt, -.35) : '#2e2b48', 0);
+    ridge(g, 12, fl - p * 4, p * 10, p * 4, dk ? shade(GC.alt, -.2) : '#3a3456', 0);
+    groundStrip(g, fl, dk ? shade(GC.alt, -.1) : '#4a5a3a', dk ? shade(GC.alt, -.3) : '#3c4a30', 0);
+    mgSnow(g, 0, fl);
     // survivor + barricade
     const sx = wx - p * 9 - M.recoil * p;
     gshadow(g, sx, fl, p * 4.5); spr(g, 'survivor', sx, fl, p);
@@ -4989,8 +5007,8 @@ GAMES.zombie = {
     const hp = M.wall / 100, wcol = hp > .5 ? '#a5713d' : hp > .25 ? '#946232' : '#7a4f2a';
     for (let i = 0; i < 4; i++) { const by = fl - p * (4 + i * 5); if (hp * 4 > i - .5) { prect(g, wx - p * 2 + (i % 2) * p, by - p * 4, p * 5, p * 4, wcol); prect(g, wx - p * 2 + (i % 2) * p, by - p * 4, p * 5, p, shade(wcol, .2)); } }
     prect(g, wx - p * 3, fl - p * 22, p, p * 22, '#6b4a2b'); prect(g, wx + p * 3, fl - p * 22, p, p * 22, '#6b4a2b');
-    g.fillStyle = rgba(C.text, .15); g.fillRect(wx - p * 5, fl - p * 26, p * 10, p * 1.5);
-    g.fillStyle = hp > .3 ? '#7bd65a' : C.err; g.fillRect(wx - p * 5, fl - p * 26, p * 10 * hp, p * 1.5);
+    g.fillStyle = rgba(GC.text, .15); g.fillRect(wx - p * 5, fl - p * 26, p * 10, p * 1.5);
+    g.fillStyle = hp > .3 ? '#7bd65a' : GC.err; g.fillRect(wx - p * 5, fl - p * 26, p * 10 * hp, p * 1.5);
     if (M.tracer) { g.strokeStyle = '#fff6c2'; g.globalAlpha = M.tracer.life / .1; g.lineWidth = p; g.beginPath(); g.moveTo(sx + p * 8, fl - p * 8); g.lineTo(M.tracer.x, M.tracer.y); g.stroke(); g.globalAlpha = 1; }
     for (const z of M.zs) {
       const walk = Math.floor(t * (z.kind === 'run' || z.kind === 'crawl' ? 9 : 5) + z.ph) % 2, sc = z.kind === 'giant' ? p * 2.3 : z.kind === 'brute' ? p * 1.45 : p;
@@ -5000,8 +5018,8 @@ GAMES.zombie = {
       gshadow(g, z.x, z.y, sc * 4.5);
       spr(g, walk ? 'zomb2' : 'zomb', z.x, by, sc, { pal, flip: false, white: z.hitT, sx: (z.kind === 'crawl' ? 1.3 : 1) + (z.hitT || 0) * .1, sy: z.kind === 'crawl' ? .5 : 1 });
     }
-    for (const z of M.zs) if (!z.dying) { z.pulse = Math.max(0, (z.pulse || 0) - .08); mgWord(g, z.text, z.typed, z.x, z.y - (z.kind === 'giant' ? p * 38 : z.kind === 'brute' ? p * 26 : z.kind === 'crawl' ? p * 11 : p * 19), { locked: M.target === z, ring: z.kind === 'brute' || z.kind === 'giant' ? C.err : z.kind === 'run' || z.kind === 'crawl' ? '#ffb000' : null, pulse: z.pulse }); if (z.kind === 'giant') { const hw = p * 12; g.fillStyle = rgba(C.text, .15); g.fillRect(z.x - hw, z.y - p * 44, hw * 2, p * 1.5); g.fillStyle = C.err; g.fillRect(z.x - hw, z.y - p * 44, hw * 2 * z.hp / 4, p * 1.5); } }
-    if (phase === 'run' && M.brk > 0 && M.wave) { const a = Math.min(1, M.brk); g.globalAlpha = a; mgText(g, 'wave ' + M.wave, M.cx, M.top + M.h * .35, { size: 30, bold: true, col: C.main, font: LOGOF, shadow: rgba(C.bg, .8) }); mgText(g, M.wave > 1 ? 'barricade repaired' : 'here they come', M.cx, M.top + M.h * .35 + 30, { size: 13, col: C.sub }); g.globalAlpha = 1; }
+    for (const z of M.zs) if (!z.dying) { z.pulse = Math.max(0, (z.pulse || 0) - .08); mgWord(g, z.text, z.typed, z.x, z.y - (z.kind === 'giant' ? p * 38 : z.kind === 'brute' ? p * 26 : z.kind === 'crawl' ? p * 11 : p * 19), { locked: M.target === z, ring: z.kind === 'brute' || z.kind === 'giant' ? GC.err : z.kind === 'run' || z.kind === 'crawl' ? '#ffb000' : null, pulse: z.pulse }); if (z.kind === 'giant') { const hw = p * 12; g.fillStyle = rgba(GC.text, .15); g.fillRect(z.x - hw, z.y - p * 44, hw * 2, p * 1.5); g.fillStyle = GC.err; g.fillRect(z.x - hw, z.y - p * 44, hw * 2 * z.hp / 4, p * 1.5); } }
+    if (phase === 'run' && M.brk > 0 && M.wave) { const a = Math.min(1, M.brk); g.globalAlpha = a; mgText(g, 'wave ' + M.wave, M.cx, M.top + M.h * .35, { size: 30, bold: true, col: GC.main, font: LOGOF, shadow: rgba(GC.bg, .8) }); mgText(g, M.wave > 1 ? 'barricade repaired' : 'here they come', M.cx, M.top + M.h * .35 + 30, { size: 13, col: GC.sub }); g.globalAlpha = 1; }
   },
   powerups: true,
   heal(M) { M.wall = Math.min(100, M.wall + 35); mgFloat('+35 barricade', this.wallX(), M.top + M.h * .4, '#7bd65a'); },
@@ -5093,7 +5111,8 @@ function planetCanvas(kind, R, seed) {
   }
   g.putImageData(img, 0, 0); PLC[key] = c; return c;
 }
-function drawPlanet(g, kind, R, seed, x, y, scale) { const c = planetCanvas(kind, R, seed); g.save(); g.imageSmoothingEnabled = false; g.drawImage(c, Math.round(x - c.width * scale / 2), Math.round(y - c.height * scale / 2), c.width * scale, c.height * scale); g.restore(); }
+function drawPlanet(g, kind, R, seed, x, y, scale) { if (scale >= 1.5) scale = Math.round(scale);      // whole pixels keep the shading even
+  const c = planetCanvas(kind, R, seed); g.save(); g.imageSmoothingEnabled = false; g.drawImage(c, Math.round(x - c.width * scale / 2), Math.round(y - c.height * scale / 2), c.width * scale, c.height * scale); g.restore(); }
 function spaceScenery(g, t, p) {
   // nebula
   const neb = (x, y, r, col) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); };
@@ -5112,7 +5131,7 @@ function spaceScenery(g, t, p) {
 }
 
 GAMES.space = {
-  n: 'space shooter', cat: 'action', diff: 'medium', lives: 3, unit: 'score',
+  n: 'space shooter', cat: 'action', diff: 'medium', lives: 3, unit: 'score', dark: true,
   d: 'blast alien words out of the sky with your ship',
   rule: 'aliens dive toward your ship. every letter you type fires a <b>laser</b>. finish the word to blow them up. <b>gold rocks</b> give power-ups.',
   tip: 'every correct letter fires a laser',
@@ -5167,17 +5186,19 @@ GAMES.space = {
     for (const e of M.es) {
       if (e.kind === 'mother') { e.x += e.vxm * dt; e.hitT = Math.max(0, e.hitT - dt * 4); if (e.x > M.R - 40 || e.x < M.L + 40) { if ((e.vxm > 0 && e.x > M.R - 40) || (e.vxm < 0 && e.x < M.L + 40)) e.vxm *= -1; } e.drop -= dt; if (e.drop <= 0) { e.drop = 3; M.es.push({ text: mgPick(3, 4, mgAvoid()), typed: 0, kind: 'scout', x: e.x, x0: e.x, y: e.y + 20, v: (sy - e.y) / 7, amp: 20, f: 1.2, ph: rand(0, 6), hitT: 0 }); } continue; }
       e.y += e.v * dt; e.x = clamp(e.x0 + Math.sin(M.t * e.f + e.ph) * e.amp, M.L + 30, M.R - 30);
-      if (e.y > sy - p * 10) { e.dead = true; if (M.target === e) M.target = null; mgBurst(e.x, e.y, [C.err, '#fff', '#ffb000'], 16, 260, { g: 100 }); gsfx.boom(); mgHurt(); }
+      if (e.y > sy - p * 10) { e.dead = true; if (M.target === e) M.target = null; mgBurst(e.x, e.y, [GC.err, '#fff', '#ffb000'], 16, 260, { g: 100 }); gsfx.boom(); mgHurt(); }
     }
   },
   draw(g, t, M) {
     const p = M.px, sy = this.shipY(), dk = isDark();
-    g.fillStyle = dk ? shade(C.bg, -.35) : '#14122a'; g.fillRect(0, 0, W, H);
+    g.fillStyle = dk ? shade(GC.bg, -.35) : '#14122a'; g.fillRect(0, 0, W, H);
     const sp = phase === 'run' ? 1 : .3;
+    // three calm layers of stars: the far ones are small, dim and slow
+    const dens = clamp(W * H / 300000, .7, 1.6);
     for (let l = 0; l < 3; l++) {
-      const r = mulberry(40 + l), n = 26 + l * 12;
-      g.fillStyle = l === 2 ? '#ffffff' : l === 1 ? '#b8c4ff' : '#6a72a8';
-      for (let i = 0; i < n; i++) { const x = r() * W, y0 = r() * H, y = (y0 + t * (12 + l * 26) * sp) % H; g.fillRect(Math.round(x / p) * p, Math.round(y / p) * p, p * (l === 2 ? 1 : 1), p * (l === 2 ? 2 : 1)); }
+      const r = mulberry(40 + l), n = Math.round((12 + l * 7) * dens), sz = l === 2 ? p : Math.max(1, p - 1);
+      g.fillStyle = l === 2 ? 'rgba(255,255,255,.9)' : l === 1 ? 'rgba(184,196,255,.7)' : 'rgba(120,128,180,.6)';
+      for (let i = 0; i < n; i++) { const x = r() * W, y0 = r() * H, y = (y0 + t * (5 + l * 9) * sp) % H; g.fillRect(Math.round(x), Math.round(y), sz, sz); }
     }
     spaceScenery(g, t, p);
     g.fillStyle = 'rgba(255,77,109,.10)'; g.fillRect(0, sy - p * 10, W, p);
@@ -5189,12 +5210,12 @@ GAMES.space = {
       else if (e.kind === 'mother') { spr(g, fr ? 'alien2' : 'alien', e.x, e.y, p * 2.6, { mid: true, pal: { a: '#ff4dc4', d: '#c93a9a' }, white: e.hitT }); for (let k = 0; k < e.hp; k++) { g.fillStyle = '#ff4dc4'; g.fillRect(e.x - 18 + k * 13, e.y - p * 14, 10, 4); } }
       else spr(g, e.kind === 'scout' ? 'scout' : fr ? 'alien2' : 'alien', e.x, e.y, p * (e.kind === 'scout' ? 1.1 : 1.15), { mid: true, white: M.target === e ? .15 : 0 });
     }
-    for (const e of M.es) { e.pulse = Math.max(0, (e.pulse || 0) - .08); mgWord(g, e.text, e.typed, e.x, e.y + p * (e.kind === 'mother' ? 16 : 9), { locked: M.target === e, ring: e.gold ? '#ffd23f' : e.kind === 'scout' ? '#ff6b6b' : null, pulse: e.pulse }); }
+    for (const e of M.es) { e.pulse = Math.max(0, (e.pulse || 0) - .08); mgWord(g, e.text, e.typed, e.x, Math.max(M.top - 4, e.y + p * (e.kind === 'mother' ? 16 : 9)), { locked: M.target === e, ring: e.gold ? '#ffd23f' : e.kind === 'scout' ? '#ff6b6b' : null, pulse: e.pulse }); }
     // ship
     const fl = Math.floor(t * 20) % 2;
     g.save(); g.translate(M.cx, sy); g.rotate(clamp(M.ang, -.6, .6)); spr(g, 'ship', 0, p * 1, p * 1.2, { pal: { ...(skinPal('ship') || {}), ...(fl ? { f: '#ffd23f' } : {}) } }); g.restore();
     if (M.lives > 0 && phase === 'run') { g.strokeStyle = rgba('#4fd1ff', .25 + .1 * Math.sin(t * 4)); g.lineWidth = 2; g.beginPath(); g.arc(M.cx, sy - p * 5, p * 10, Math.PI * 1.1, Math.PI * 1.9); g.stroke(); }
-    if (M.nukeT > 0) { g.fillStyle = `rgba(255,240,200,${M.nukeT})`; g.fillRect(0, 0, W, H); }
+    if (M.nukeT > 0) { g.fillStyle = `rgba(255,240,200,${M.nukeT * .45})`; g.fillRect(0, 0, W, H); }
     if (phase === 'run' && M.brk > 0) { g.globalAlpha = Math.min(1, M.brk); mgText(g, 'wave ' + M.wave, M.cx, M.top + M.h * .35, { size: 30, bold: true, col: '#4fd1ff', font: LOGOF }); g.globalAlpha = 1; }
   },
   powerups: true,
@@ -5295,6 +5316,13 @@ const RBIOME = [
   ['snowy peaks', ['#a8c8ff', '#eef6ff', '#c9d8ee', '#e6eef8', '#f4f8ff', '#cfdcec', '#ffffff']],
   ['night city', ['#141a3a', '#3a2f5a', '#2a2f4a', '#3a3f5a', '#3a3a4a', '#2a2a3a', '#ff4dc4']],
 ];
+const RBIOME_N = [
+  ['moonlit meadow', ['#0f1a33', '#2a3a63', '#1d2c4b', '#1f4a3a', '#3b3526', '#2b271a', '#2f6a45']],
+  ['desert night', ['#1a1433', '#4a2f4f', '#3a2540', '#5a3a3a', '#4b3b2b', '#3a2c20', '#7a5a3a']],
+  ['frozen peaks', ['#0f1f3f', '#2f4a78', '#3a5580', '#5f7fa8', '#7f98bd', '#5f7aa0', '#b9d0ee']],
+  ['night city', ['#141a3a', '#3a2f5a', '#2a2f4a', '#3a3f5a', '#3a3a4a', '#2a2a3a', '#ff4dc4']],
+];
+const rBiomes = () => isDark() ? RBIOME_N : RBIOME;
 GAMES.runner = {
   n: 'endless runner', cat: 'action', diff: 'easy', lives: 3, unit: 'meters',
   d: 'type to jump over everything in your way',
@@ -5309,7 +5337,7 @@ GAMES.runner = {
   hit(o) {
     o.done = true; const p = M.px; M.cleared++;
     if (o.kind === 'coin') { o.dead = true; M.coins++; M.bonus += 10; mgFloat('+10m', o.x, o.y - p * 10, '#ffd23f'); sfx.coin(); mgBurst(o.x, o.y, ['#ffd23f', '#fff6c2'], 10, 160, { g: 0 }); }
-    else { gsfx.pop(); mgFloat('nice', o.x, o.y - p * 22, C.main); }
+    else { gsfx.pop(); mgFloat('nice', o.x, o.y - p * 22, GC.main); }
   },
   update(dt, rdt, M) {
     const p = M.px, rx = this.runX(), fl = this.floor();
@@ -5319,7 +5347,7 @@ GAMES.runner = {
     M.off += v * rdt;
     if (M.inv > 0) M.inv -= rdt; if (M.stumble > 0) M.stumble -= rdt; if (M.duck > 0) M.duck -= rdt;
     // jump arc
-    if (M.jump > 0) { M.jump -= rdt; const k = 1 - M.jump / M.jt; M.jy = Math.sin(k * Math.PI) * M.jh; if (M.jump <= 0) { M.jy = 0; mgBurst(rx, fl, [shade(C.alt, -.1), C.sub], 4, 80, { up: true }); } }
+    if (M.jump > 0) { M.jump -= rdt; const k = 1 - M.jump / M.jt; M.jy = Math.sin(k * Math.PI) * M.jh; if (M.jump <= 0) { M.jy = 0; mgBurst(rx, fl, [shade(GC.alt, -.1), GC.sub], 4, 80, { up: true }); } }
     for (const o of M.obs) {
       o.y = o.kind === 'bird' ? fl - p * 14 : o.kind === 'coin' ? fl - p * 20 : fl;
       o.x -= v * rdt;
@@ -5347,7 +5375,7 @@ GAMES.runner = {
         o.hitme = true;
         if (o.kind === 'coin') { o.dead = true; continue; }
         if (M.target === o) M.target = null;
-        if (M.inv <= 0) { M.inv = 1.2; M.stumble = .5; mgBurst(o.x, o.y - p * 5, [C.err, '#c8894a', '#fff'], 14, 240); mgHurt(); }
+        if (M.inv <= 0) { M.inv = 1.2; M.stumble = .5; mgBurst(o.x, o.y - p * 5, [GC.err, '#c8894a', '#fff'], 14, 240); mgHurt(); }
         o.dead = true;
       }
     }
@@ -5355,18 +5383,19 @@ GAMES.runner = {
   },
   draw(g, t, M) {
     const p = M.px, fl = this.floor(), rx = this.runX(), dk = isDark(), off = M.off;
-    const bi = RBIOME[Math.floor((M.dist || 0) / 300) % RBIOME.length], bk = ((M.dist || 0) % 300) / 300, nb = RBIOME[(Math.floor((M.dist || 0) / 300) + 1) % RBIOME.length], mixK = bk > .92 ? (bk - .92) / .08 : 0;
+    const RB = rBiomes(), bi = RB[Math.floor((M.dist || 0) / 300) % RB.length], bk = ((M.dist || 0) % 300) / 300, nb = RB[(Math.floor((M.dist || 0) / 300) + 1) % RB.length], mixK = bk > .92 ? (bk - .92) / .08 : 0;
     const bc = i => blend(bi[1][i], nb[1][i], mixK);
     skyGrad(g, M.top, fl, bc(0), bc(1));
-    if (bi[0] === 'night city' && mixK < .5) stars(g, 2, 30, M.top, fl - 60, t, true);
+    if ((dk || bi[0] === 'night city') && mixK < .5) stars(g, 2, 30, M.top, fl - 60, t, true);
     if (M.biome !== bi[0]) { if (M.biome && phase === 'run') { mgFloat('entering ' + bi[0], M.cx, M.top + M.h * .3, '#ffd23f', 1.3); sfx.wave(); } M.biome = bi[0]; }
     const sunx = M.L + M.w * .8, suny = M.top + M.h * .2, sr = p * 7;
     prect(g, sunx - sr, suny - sr * .7, sr * 2, sr * 1.4, dk ? '#f5eccf' : '#ffd23f'); prect(g, sunx - sr * .7, suny - sr, sr * 1.4, sr * 2, dk ? '#f5eccf' : '#ffd23f');
-    for (let i = 0; i < 4; i++) { const cx = ((i * 0.31 * W - off * .1) % (W + 160) + W + 160) % (W + 160) - 80, cy = M.top + M.h * (.15 + (i % 2) * .12); const c = dk ? rgba(C.text, .12) : 'rgba(255,255,255,.9)'; prect(g, cx, cy, p * 16, p * 3, c); prect(g, cx + p * 3, cy - p * 3, p * 8, p * 3, c); }
+    for (let i = 0; i < 4; i++) { const cx = ((i * 0.31 * W - off * .1) % (W + 160) + W + 160) % (W + 160) - 80, cy = M.top + M.h * (.15 + (i % 2) * .12); const c = dk ? rgba(GC.text, .12) : 'rgba(255,255,255,.9)'; prect(g, cx, cy, p * 16, p * 3, c); prect(g, cx + p * 3, cy - p * 3, p * 8, p * 3, c); }
     ridge(g, 21, fl - p * 18, p * 18, p * 8, bc(2), off * .15);
     ridge(g, 22, fl - p * 6, p * 10, p * 5, bc(3), off * .4);
     groundStrip(g, fl, bc(4), bc(5), off);
     g.fillStyle = bc(6); g.fillRect(0, fl, W, p * 2);
+    mgSnow(g, 0, fl);
     for (const o of M.obs) {
       if (o.kind === 'coin') { const b = Math.sin(t * 5 + o.x * .01) * p; spr(g, 'coin', o.x, o.y + b, p * 1.3, { mid: true }); }
       else if (o.kind === 'bird') spr(g, Math.floor(t * 8) % 2 ? 'bird' : 'bird2', o.x, o.y, p * 1.2, { mid: true, flip: true, a: o.dead ? .4 : 1 });
@@ -5380,13 +5409,13 @@ GAMES.runner = {
       if (o.dead || o.x > W + 40) continue;
       const y = o.kind === 'bird' ? o.y - p * 8 : o.kind === 'coin' ? o.y - p * 8 : o.y - p * 17;
       o.pulse = Math.max(0, (o.pulse || 0) - .08);
-      if (o.done) { if (o.kind !== 'coin') { mgText(g, '✓', o.x, y, { size: 18, col: C.main, bold: true }); } }
+      if (o.done) { if (o.kind !== 'coin') { mgText(g, '✓', o.x, y, { size: 18, col: GC.main, bold: true }); } }
       else mgWord(g, o.text, o.typed, o.x, y, { locked: M.target === o, ring: o.kind === 'coin' ? '#ffd23f' : null, pulse: o.pulse });
     }
   },
   powerups: true,
   bomb(M) { for (const o of M.obs) if (!o.done && !o.dead && o.x < W + 20) { o.done = true; o.dead = o.kind === 'coin'; mgBurst(o.x, o.y - M.px * 5, ['#ffb000', '#fff'], 10, 220, { up: true }); } M.target = null; },
-  stats: M => [['obstacles', M.cleared], ['coins', M.coins], ['made it to', esc(RBIOME[Math.floor(M.dist / 300) % RBIOME.length][0])]],
+  stats: M => [['obstacles', M.cleared], ['coins', M.coins], ['made it to', esc(rBiomes()[Math.floor(M.dist / 300) % RBIOME.length][0])]],
   art(g, w, h) { skyGrad(g, 0, h, '#8fd3ff', '#dff3ff'); g.fillStyle = '#7fc48a'; g.fillRect(0, h * .62, w, h); g.fillStyle = '#c9a46a'; g.fillRect(0, h * .8, w, h); spr(g, 'runj', w * .3, h * .66, 3); spr(g, 'crate', w * .62, h * .82, 2.8); spr(g, 'cactus', w * .86, h * .82, 2.4); },
 };
 
@@ -5402,15 +5431,15 @@ function tile(g, x, y, s, ch, o = {}) {
 }
 function timerBar(g, k, col) {
   const p = M.px, bw = Math.min(M.w * .6, 420), x = M.cx - bw / 2, y = M.top + 12;
-  g.fillStyle = rgba(C.text, .12); rr(g, x, y, bw, p * 2, p); g.fill();
-  g.fillStyle = k < .2 ? C.err : col || C.main; rr(g, x, y, Math.max(p * 2, bw * clamp(k, 0, 1)), p * 2, p); g.fill();
+  g.fillStyle = rgba(GC.text, .12); rr(g, x, y, bw, p * 2, p); g.fill();
+  g.fillStyle = k < .2 ? GC.err : col || GC.main; rr(g, x, y, Math.max(p * 2, bw * clamp(k, 0, 1)), p * 2, p); g.fill();
 }
 function tableBg(g, t) {
   const dk = isDark();
-  skyGrad(g, M.top - 60, M.bot, shade(C.bg, dk ? -.15 : -.04), blend(C.bg, C.alt, .7));
+  skyGrad(g, M.top - 60, M.bot, shade(GC.bg, dk ? -.15 : -.04), blend(GC.bg, GC.alt, .7));
   // soft dot grid
   const p = M.px, gs = Math.max(22, p * 9);
-  g.fillStyle = rgba(C.text, dk ? .05 : .07);
+  g.fillStyle = rgba(GC.text, dk ? .05 : .07);
   for (let y = (M.top % gs); y < H; y += gs) for (let x = 0; x < W; x += gs) g.fillRect(x, y, 2, 2);
   // drifting letter tiles in the background
   const r = mulberry(9), L = 'abcdefghijklmnopqrstuvwxyz';
@@ -5419,8 +5448,8 @@ function tableBg(g, t) {
     const sz = 18 + r() * 26, sp = 6 + r() * 10, x = (r() * (W + 120) + t * sp * (r() < .5 ? 1 : -1)) % (W + 120) - 60, y = M.top + r() * M.h + Math.sin(t * .4 + i) * 10, rot = (r() - .5) * .6 + Math.sin(t * .3 + i) * .08;
     const xx = x < -60 ? x + W + 120 : x;
     g.save(); g.translate(xx, y); g.rotate(rot); g.globalAlpha = dk ? .07 : .1;
-    g.fillStyle = C.main; rr(g, -sz / 2, -sz / 2, sz, sz, sz * .2); g.fill();
-    g.globalAlpha = dk ? .12 : .16; g.fillStyle = C.text; g.font = `700 ${Math.round(sz * .55)}px ${FONTS[S.font]}`; g.fillText(L[i * 7 % 26], 0, 1);
+    g.fillStyle = GC.main; rr(g, -sz / 2, -sz / 2, sz, sz, sz * .2); g.fill();
+    g.globalAlpha = dk ? .12 : .16; g.fillStyle = GC.text; g.font = `700 ${Math.round(sz * .55)}px ${FONTS[S.font]}`; g.fillText(L[i * 7 % 26], 0, 1);
     g.restore();
   }
   g.restore();
@@ -5449,8 +5478,8 @@ GAMES.scramble = {
   enter() { this.btn('skip'); },
   btn(id) {
     if (phase !== 'run' || M.wait > 0) return;
-    if (id === 'skip') { M.skips++; M.time -= 4; mgFloat('-4s', M.cx, M.top + M.h * .2, C.err); mgFloat(M.word, M.cx, M.top + M.h * .55, C.sub, 1.3); M.combo = 0; sfx.miss(); this.next(M); }
-    if (id === 'hint' && M.hint < M.word.length - 1) { this.clear(); M.hint++; M.time -= 2; mgFloat('-2s', M.cx, M.top + M.h * .2, C.err); for (let k = 0; k < M.hint; k++) this.place(M.word[k], true); sfx.key('h'); }
+    if (id === 'skip') { M.skips++; M.time -= 4; mgFloat('-4s', M.cx, M.top + M.h * .2, GC.err); mgFloat(M.word, M.cx, M.top + M.h * .55, GC.sub, 1.3); M.combo = 0; sfx.miss(); this.next(M); }
+    if (id === 'hint' && M.hint < M.word.length - 1) { this.clear(); M.hint++; M.time -= 2; mgFloat('-2s', M.cx, M.top + M.h * .2, GC.err); for (let k = 0; k < M.hint; k++) this.place(M.word[k], true); sfx.key('h'); }
   },
   place(ch, silent) {
     const t = M.tiles.find(q => !q.used && eq(q.ch, ch));
@@ -5475,7 +5504,7 @@ GAMES.scramble = {
       const bonus = clamp(3 + w.length - M.hint, 2, 8); M.time = Math.min(M.tmax + 30, M.time + bonus);
       mgScore(w.length * 15 + (M.hint ? 0 : 20), M.cx, M.top + M.h * .25);
       mgFloat('+' + bonus + 's', M.cx + 60, M.top + M.h * .2, '#7bd65a');
-      for (const t of M.slots) mgBurst(t.x, t.y, ['#ffd23f', C.main, '#fff'], 5, 200, { g: 300 });
+      for (const t of M.slots) mgBurst(t.x, t.y, ['#ffd23f', GC.main, '#fff'], 5, 200, { g: 300 });
       sfx.combo(Math.min(12, M.combo)); haptic('MEDIUM');
       M.wait = .7; M.pend = 'next';
     } else { M.bad = 1; mgMiss(); M.wait = .45; M.pend = 'clear'; }
@@ -5497,14 +5526,14 @@ GAMES.scramble = {
     M.hud = M.solved + ' solved';
     if (M.wait > 0) { M.wait -= dt; if (M.wait <= 0) { if (M.pend === 'next') this.next(M); else { this.clear(); for (let k = 0; k < M.hint; k++) this.place(M.word[k], true); } } return; }
     M.time -= dt; M.hintT += dt;
-    if (M.time <= 0) { M.time = 0; M.over = this.overText; mgFloat(M.word, M.cx, M.top + M.h * .5, C.sub, 1.4); }
+    if (M.time <= 0) { M.time = 0; M.over = this.overText; mgFloat(M.word, M.cx, M.top + M.h * .5, GC.sub, 1.4); }
   },
   draw(g, t, M) {
     tableBg(g, t);
     const p = M.px, s = M.s || 50, n = M.word.length;
-    if (phase === 'run') { timerBar(g, M.time / M.tmax); mgText(g, Math.ceil(M.time) + 's', M.cx, M.top + 32, { size: 13, col: M.time < 10 ? C.err : C.sub }); }
-    mgText(g, 'unscramble', M.cx, M.top + M.h * .36 - s * .95, { size: 12, col: C.sub });
-    for (let k = 0; k < n; k++) { const x = (M.x0 || M.cx) + k * (s + (M.gap || 8)); g.fillStyle = rgba(C.text, k < M.hint ? .35 : .15); rr(g, x - s / 2, M.slotY + s * .58, s, p * 1.5, p); g.fill(); }
+    if (phase === 'run') { timerBar(g, M.time / M.tmax); mgText(g, Math.ceil(M.time) + 's', M.cx, M.top + 32, { size: 13, col: M.time < 10 ? GC.err : GC.sub }); }
+    mgText(g, 'unscramble', M.cx, M.top + M.h * .36 - s * .95, { size: 12, col: GC.sub });
+    for (let k = 0; k < n; k++) { const x = (M.x0 || M.cx) + k * (s + (M.gap || 8)); g.fillStyle = rgba(GC.text, k < M.hint ? .35 : .15); rr(g, x - s / 2, M.slotY + s * .58, s, p * 1.5, p); g.fill(); }
     const sh = M.bad > 0 ? Math.sin(M.bad * 40) * M.bad * 10 : 0;
     for (const q of M.tiles) {
       const sc = 1 + (q.pop || 0) * .12 + (q.used && M.ok > 0 ? Math.sin(M.ok * 12) * .06 : 0);
@@ -5597,17 +5626,17 @@ GAMES.spell = {
     const bx = M.cx + Math.sin(t * 1.3) * M.w * .18, by = M.top + M.h * .22 + Math.sin(t * 3.1) * p * 3;
     spr(g, 'bee', bx, by, p * 1.4, { mid: true, flip: Math.cos(t * 1.3) < 0 });
     if (phase !== 'run') return;
-    mgText(g, ['easy word', 'medium word', 'tricky word'][M.tier], M.cx, M.top + M.h * .38, { size: 12, col: C.sub });
-    if (M.show > 0) { g.globalAlpha = Math.min(1, M.show * 3); mgText(g, M.word, M.cx, M.top + M.h * .44, { size: 26, bold: true, col: C.main }); g.globalAlpha = 1; }
-    else if (M.wait <= 0) mgText(g, M.hasVoice && !S.muted ? 'listen…' : 'sound is off, so peek at the word', M.cx, M.top + M.h * .44, { size: 15, col: C.sub });
+    mgText(g, ['easy word', 'medium word', 'tricky word'][M.tier], M.cx, M.top + M.h * .38, { size: 12, col: GC.sub });
+    if (M.show > 0) { g.globalAlpha = Math.min(1, M.show * 3); mgText(g, M.word, M.cx, M.top + M.h * .44, { size: 26, bold: true, col: GC.main }); g.globalAlpha = 1; }
+    else if (M.wait <= 0) mgText(g, M.hasVoice && !S.muted ? 'listen…' : 'sound is off, so peek at the word', M.cx, M.top + M.h * .44, { size: 15, col: GC.sub });
     const sh = M.bad > 0 ? Math.sin(M.bad * 30) * M.bad * 12 : 0;
     for (let k = 0; k < n; k++) {
       const x = x0 + k * (s + gap) + sh, ch = M.buf[k];
       if (M.reveal > 0) { const wrong = M.lastWrong[k] !== M.word[k]; tile(g, x, y, s, M.word[k].toUpperCase(), { bg: wrong ? '#ffb3b3' : '#e6f5d8' }); continue; }
       if (ch) tile(g, x, y - (M.ok > 0 ? Math.sin((M.ok + k * .1) * 10) * p * 2 : 0), s, ch.toUpperCase(), { bg: M.ok > 0 ? '#b8f0a0' : '#f3e3c3' });
-      else { g.fillStyle = rgba(C.text, k === M.buf.length ? .32 : .14); rr(g, x - s / 2, y - s / 2, s, s, p * 1.5); g.fill(); }
+      else { g.fillStyle = rgba(GC.text, k === M.buf.length ? .32 : .14); rr(g, x - s / 2, y - s / 2, s, s, p * 1.5); g.fill(); }
     }
-    if (M.reveal > 0) mgText(g, 'it was spelled like this', M.cx, y + s * .95, { size: 13, col: C.err });
+    if (M.reveal > 0) mgText(g, 'it was spelled like this', M.cx, y + s * .95, { size: 13, col: GC.err });
   },
   stats: M => [['spelled right', M.right], ['best streak', M.maxCombo]],
   art(g, w, h) { g.fillStyle = '#ffcf4a'; g.fillRect(0, 0, w, h); g.fillStyle = '#f0b52a'; for (let i = 0; i < 8; i++) g.fillRect((i * 37) % w, (i * 23) % h, 10, 10); spr(g, 'bee', w * .5, h * .45, 4, { mid: true }); },
@@ -5670,13 +5699,13 @@ GAMES.hangman = {
   },
   draw(g, t, M) {
     tableBg(g, t);
-    const p = M.px, dk = isDark(), ink = dk ? C.text : '#3a2a1a';
+    const p = M.px, dk = isDark(), ink = dk ? GC.text : '#3a2a1a';
     const portrait = W < 700, u = portrait ? clamp(Math.round(M.h * .02), 3, 7) : Math.max(2, Math.round(Math.min(M.h * .045, 9)));
     const gx = M.L + M.w * (portrait ? .5 : .3), gy = portrait ? M.top + 16 + u * 15 : M.top + M.h * .62;
     const sx = portrait ? gx - u * 9 : gx - u * 8, base = gy;
     // gallows
     prect(g, sx - u * 3, base, u * 12, u, ink); prect(g, sx, base - u * 14, u, u * 14, ink); prect(g, sx, base - u * 14, u * 9, u, ink); prect(g, sx + u * 8, base - u * 14, u * .7, u * 2.5, ink);
-    const n = M.wrong.length, hx = sx + u * 8.35, col = M.res === 'lose' ? C.err : ink;
+    const n = M.wrong.length, hx = sx + u * 8.35, col = M.res === 'lose' ? GC.err : ink;
     if (n > 0) { g.strokeStyle = col; g.lineWidth = u * .8; g.beginPath(); g.arc(hx, base - u * 9.8, u * 1.6, 0, 7); g.stroke(); }
     if (n > 1) prect(g, hx - u * .4, base - u * 8.2, u * .8, u * 4, col);
     if (n > 2) { g.strokeStyle = col; g.lineWidth = u * .8; g.beginPath(); g.moveTo(hx, base - u * 7.3); g.lineTo(hx - u * 2, base - u * 5.6); g.stroke(); }
@@ -5687,16 +5716,16 @@ GAMES.hangman = {
     // word
     const L = M.word.length, s = clamp(Math.min((portrait ? M.w - 30 : M.w * .5) / (L + 1), 46), 20, 46), x0p = 0;
     const wx = portrait ? M.cx : M.L + M.w * .66, wy = portrait ? gy + 22 + s * 1.2 : M.top + M.h * .42, x0 = wx - (L * s * 1.1) / 2 + s * .55;
-    mgText(g, 'category: ' + M.cat, wx, wy - s * 1.15, { size: 13, col: C.sub });
+    mgText(g, 'category: ' + M.cat, wx, wy - s * 1.15, { size: 13, col: GC.sub });
     [...M.word].forEach((c, i) => {
       const x = x0 + i * s * 1.1, show = M.got.has(c) || M.res === 'lose', k = M.pop[c] || 0;
-      if (show) mgText(g, c.toUpperCase(), x, wy - k * 8, { size: s * .8, bold: true, col: M.res === 'lose' && !M.got.has(c) ? C.err : M.res === 'win' ? '#7bd65a' : C.text });
-      g.fillStyle = rgba(C.text, .5); g.fillRect(x - s * .4, wy + s * .5, s * .8, Math.max(2, p * .7));
+      if (show) mgText(g, c.toUpperCase(), x, wy - k * 8, { size: s * .8, bold: true, col: M.res === 'lose' && !M.got.has(c) ? GC.err : M.res === 'win' ? '#7bd65a' : GC.text });
+      g.fillStyle = rgba(GC.text, .5); g.fillRect(x - s * .4, wy + s * .5, s * .8, Math.max(2, p * .7));
     });
     // wrong letters
     const wy2 = wy + s * 1.5;
-    mgText(g, M.wrong.length ? 'wrong: ' + M.wrong.join(' ') : 'no wrong guesses yet', wx, wy2, { size: 14, col: M.wrong.length ? C.err : C.sub });
-    if (M.res) mgText(g, M.res === 'win' ? 'you got it!' : 'the word was ' + M.word, wx, wy2 + 26, { size: 15, bold: true, col: M.res === 'win' ? '#7bd65a' : C.err });
+    mgText(g, M.wrong.length ? 'wrong: ' + M.wrong.join(' ') : 'no wrong guesses yet', wx, wy2, { size: 14, col: M.wrong.length ? GC.err : GC.sub });
+    if (M.res) mgText(g, M.res === 'win' ? 'you got it!' : 'the word was ' + M.word, wx, wy2 + 26, { size: 15, bold: true, col: M.res === 'win' ? '#7bd65a' : GC.err });
   },
   stats: M => [['words guessed', M.won], ['words lost', M.lostW]],
   art(g, w, h) { g.fillStyle = '#2f2a4a'; g.fillRect(0, 0, w, h); g.fillStyle = '#f3e3c3'; g.fillRect(w * .2, h * .82, w * .3, 5); g.fillRect(w * .25, h * .22, 5, h * .6); g.fillRect(w * .25, h * .22, w * .2, 5); g.strokeStyle = '#f3e3c3'; g.lineWidth = 4; g.beginPath(); g.arc(w * .45, h * .4, 9, 0, 7); g.stroke(); g.font = '700 22px monospace'; g.fillStyle = '#ffd23f'; g.fillText('_ A _ E', w * .58, h * .62); },
@@ -5732,16 +5761,16 @@ GAMES.backwards = {
   draw(g, t, M) {
     tableBg(g, t);
     const p = M.px, o = M.cur; if (!o) return;
-    if (phase === 'run') { timerBar(g, M.time / M.tmax); mgText(g, Math.ceil(M.time) + 's', M.cx, M.top + 32, { size: 13, col: M.time < 8 ? C.err : C.sub }); }
+    if (phase === 'run') { timerBar(g, M.time / M.tmax); mgText(g, Math.ceil(M.time) + 's', M.cx, M.top + 32, { size: 13, col: M.time < 8 ? GC.err : GC.sub }); }
     const L = o.fw.length, s = clamp(Math.min((M.w - 30) / (L + 1), M.h * .17), 28, 70), gap = s * .12, x0 = M.cx - (L * s + (L - 1) * gap) / 2 + s / 2, y = M.top + M.h * .42;
     for (let i = 0; i < L; i++) {
       const done = i >= L - o.typed, nxt = i === L - 1 - o.typed;
       const yy = y + (nxt ? Math.sin(t * 8) * p : 0) - (done ? p * 2 : 0);
-      tile(g, x0 + i * (s + gap), yy, s, o.fw[i].toUpperCase(), { bg: done ? '#b8f0a0' : '#f3e3c3', ring: nxt && phase === 'run' ? C.main : null, col: done ? '#2f6a2f' : '#3a2a1a' });
+      tile(g, x0 + i * (s + gap), yy, s, o.fw[i].toUpperCase(), { bg: done ? '#b8f0a0' : '#f3e3c3', ring: nxt && phase === 'run' ? GC.main : null, col: done ? '#2f6a2f' : '#3a2a1a' });
     }
-    if (phase !== 'run') { mgText(g, '← type it this way', M.cx, y + s * .95, { size: 14, col: C.sub }); return; }
-    mgWord(g, o.text, o.typed, M.cx, y + s * 1.25, { pa: .5, col: M.miss >= 3 ? C.sub : 'rgba(0,0,0,0)', scale: 1.1 });
-    if (M.miss < 3) mgText(g, o.typed ? '' : 'start with “' + o.fw[L - 1] + '”', M.cx, y + s * 2, { size: 12, col: C.sub });
+    if (phase !== 'run') { mgText(g, '← type it this way', M.cx, y + s * .95, { size: 14, col: GC.sub }); return; }
+    mgWord(g, o.text, o.typed, M.cx, y + s * 1.25, { pa: .5, col: M.miss >= 3 ? GC.sub : 'rgba(0,0,0,0)', scale: 1.1 });
+    if (M.miss < 3) mgText(g, o.typed ? '' : 'start with “' + o.fw[L - 1] + '”', M.cx, y + s * 2, { size: 12, col: GC.sub });
   },
   stats: M => [['words flipped', M.n]],
   art(g, w, h) { g.fillStyle = '#7a3fd1'; g.fillRect(0, 0, w, h); ['D', 'R', 'O', 'W'].forEach((c, i) => tile(g, w * .2 + i * w * .2, h * .5, w * .17, c, { bg: i < 2 ? '#b8f0a0' : '#f3e3c3' })); },
@@ -5877,18 +5906,19 @@ GAMES.fishing = {
       }
     } else if (M.st === 'bite') {
       M.fish.time -= dt; if (Math.random() < dt * 8) M.bob.dip = 1;
-      if (M.fish.time <= 0) { M.st = 'lost'; M.lostT = 1.4; M.target = null; mgFloat('it got away…', M.bob.x, M.bob.y - p * 18, C.sub, 1.1); gsfx.sad(); M.combo = 0; M.fish = null; }
+      if (M.fish.time <= 0) { M.st = 'lost'; M.lostT = 1.4; M.target = null; mgFloat('it got away…', M.bob.x, M.bob.y - p * 18, GC.sub, 1.1); gsfx.sad(); M.combo = 0; M.fish = null; }
     } else if (M.st === 'reel') { if (M.card.t > 2.2) { M.card = null; this.after(); } }
     else if (M.st === 'lost') { M.lostT -= dt; if (M.lostT <= 0) this.after(); }
   },
   after() { M.bob = null; if (M.casts >= M.max) { M.over = 'out of bait for today'; return; } M.st = 'ready'; },
   draw(g, t, M) {
     const p = M.px, dk = isDark(), wy = this.waterY(), dx = this.dockX();
-    skyGrad(g, M.top - 60, wy, dk ? shade(C.bg, -.2) : '#ffcf9a', dk ? '#3a3050' : '#ffe8c8');
+    skyGrad(g, M.top - 60, wy, dk ? blend(shade(GC.bg, -.2), '#101a38', .55) : '#ffcf9a', dk ? '#3a3050' : '#ffe8c8');
     if (dk) stars(g, 5, 30, M.top, wy - 40, t, true);
     const sx = M.L + M.w * .7, sy = wy - p * 8; prect(g, sx - p * 9, sy - p * 6, p * 18, p * 12, dk ? '#f5eccf' : '#ff9a5a'); prect(g, sx - p * 6, sy - p * 9, p * 12, p * 18, dk ? '#f5eccf' : '#ff9a5a');
     ridge(g, 31, wy, p * 14, p * 6, dk ? '#22304a' : '#7aa07a', 0);
     for (let i = 0; i < 9; i++) { const tx = M.L + M.w * (.3 + i * .09), th = p * (8 + (i * 7) % 6); prect(g, tx - p * 3, wy - th - p * 2, p * 6, th, dk ? '#1a3a2a' : '#4a8a4a'); prect(g, tx - p, wy - p * 3, p * 2, p * 3, dk ? '#2a2a2a' : '#6b4a2b'); }
+    mgSnow(g, 0, wy);
     waterBand(g, wy, H - wy, t, dk);
     // reflection of sun
     g.fillStyle = dk ? 'rgba(245,236,207,.18)' : 'rgba(255,200,140,.45)'; for (let i = 0; i < 6; i++) g.fillRect(Math.round((sx - p * (8 - i)) / p) * p, wy + p * (3 + i * 3), p * (16 - i * 2), p);
@@ -5902,12 +5932,12 @@ GAMES.fishing = {
     g.strokeStyle = '#6b4a2b'; g.lineWidth = p; g.beginPath(); g.moveTo(rx, ry + p * 4); g.lineTo(tipx, tipy); g.stroke();
     if (M.bob) {
       const k = M.st === 'cast' ? M.line : 1, bx = tipx + (M.bob.x - tipx) * k, by = (tipy + (M.bob.y - tipy) * k) - Math.sin(k * Math.PI) * M.h * .25 + M.bob.dip * p * 3;
-      g.strokeStyle = rgba(C.text, .55); g.lineWidth = 1; g.beginPath(); g.moveTo(tipx, tipy); g.quadraticCurveTo((tipx + bx) / 2, Math.max(tipy, by) + p * 6, bx, by); g.stroke();
+      g.strokeStyle = rgba(GC.text, .55); g.lineWidth = 1; g.beginPath(); g.moveTo(tipx, tipy); g.quadraticCurveTo((tipx + bx) / 2, Math.max(tipy, by) + p * 6, bx, by); g.stroke();
       const bc = SKINS.bobber[save.eq.bobber] || SKINS.bobber.classic;
       if (save.eq.bobber === 'glow') { const gl = g.createRadialGradient(bx, by, 1, bx, by, p * 7); gl.addColorStop(0, 'rgba(255,243,107,.5)'); gl.addColorStop(1, 'rgba(255,243,107,0)'); g.fillStyle = gl; g.fillRect(bx - p * 7, by - p * 7, p * 14, p * 14); }
       prect(g, bx - p, by - p * 2, p * 2, p * 2, bc[0]); prect(g, bx - p, by, p * 2, p, bc[1]);
-      if (M.st === 'bite') { mgText(g, '!', bx, by - p * 7 - Math.abs(Math.sin(t * 10)) * p * 2, { size: 22, bold: true, col: C.err }); const f = M.fish; if (f) { const ww = Math.min(140, M.w * .3); g.fillStyle = rgba(C.text, .15); g.fillRect(bx - ww / 2, by + p * 18, ww, p * 1.5); g.fillStyle = f.time / f.max < .3 ? C.err : RAR[f.f[1]][1]; g.fillRect(bx - ww / 2, by + p * 18, ww * f.time / f.max, p * 1.5); f.pulse = Math.max(0, (f.pulse || 0) - .08); mgWord(g, f.text, f.typed, bx, by + p * 11, { locked: M.target === f, ring: RAR[f.f[1]][1], pulse: f.pulse }); } }
-      if (M.st === 'wait') { g.globalAlpha = .5 + .3 * Math.sin(t * 3); mgText(g, 'shh…', bx, by - p * 8, { size: 13, col: C.sub }); g.globalAlpha = 1; }
+      if (M.st === 'bite') { mgText(g, '!', bx, by - p * 7 - Math.abs(Math.sin(t * 10)) * p * 2, { size: 22, bold: true, col: GC.err }); const f = M.fish; if (f) { const ww = Math.min(140, M.w * .3); g.fillStyle = rgba(GC.text, .15); g.fillRect(bx - ww / 2, by + p * 18, ww, p * 1.5); g.fillStyle = f.time / f.max < .3 ? GC.err : RAR[f.f[1]][1]; g.fillRect(bx - ww / 2, by + p * 18, ww * f.time / f.max, p * 1.5); f.pulse = Math.max(0, (f.pulse || 0) - .08); mgWord(g, f.text, f.typed, bx, by + p * 11, { locked: M.target === f, ring: RAR[f.f[1]][1], pulse: f.pulse }); } }
+      if (M.st === 'wait') { g.globalAlpha = .5 + .3 * Math.sin(t * 3); mgText(g, 'shh…', bx, by - p * 8, { size: 13, col: GC.sub }); g.globalAlpha = 1; }
       // shadow of fish under water during wait
       if (M.st === 'wait' && M.wait < 1.2) { g.fillStyle = 'rgba(0,0,0,.18)'; g.beginPath(); g.ellipse(bx + Math.sin(t * 2) * p * 6, by + p * 6, p * 6, p * 2, 0, 0, 7); g.fill(); }
     }
@@ -5915,12 +5945,12 @@ GAMES.fishing = {
     if (M.card) {
       const c = M.card, k = clamp(c.t / .5, 0, 1), e = 1 - Math.pow(1 - k, 3), r = RAR[c.f[1]];
       const ch = Math.max(150, p * 48), cx = M.cx, cy = M.top + Math.max(ch * .55 + 8, M.h * .36), fyc = cy - ch * .1, fxp = c.x + (cx - c.x) * e, fyp = c.y + (fyc - c.y) * e - Math.sin(e * Math.PI) * M.h * .2;
-      if (k >= 1) { const cw = Math.min(300, M.w * .8); g.fillStyle = rgba(C.bg, .94); rr(g, cx - cw / 2, cy - ch * .55, cw, ch, 14); g.fill(); g.strokeStyle = r[1]; g.lineWidth = 2.5; g.stroke();
-        mgText(g, c.f[0], cx, cy + ch * .2, { size: 20, bold: true, col: C.text }); mgText(g, r[0] + ' · ' + c.cm + ' cm', cx, cy + ch * .34, { size: 13, col: r[1] });
+      if (k >= 1) { const cw = Math.min(300, M.w * .8); g.fillStyle = rgba(GC.bg, .94); rr(g, cx - cw / 2, cy - ch * .55, cw, ch, 14); g.fill(); g.strokeStyle = r[1]; g.lineWidth = 2.5; g.stroke();
+        mgText(g, c.f[0], cx, cy + ch * .2, { size: 20, bold: true, col: GC.text }); mgText(g, r[0] + ' · ' + c.cm + ' cm', cx, cy + ch * .34, { size: 13, col: r[1] });
         if (c.first || c.big) mgText(g, c.first ? 'new species!' : 'new size record!', cx, cy - ch * .43, { size: 12, bold: true, col: '#ffd23f' }); }
       spr(g, c.f[2], fxp, fyp, p * (k >= 1 ? 2.4 : 1.6), { pal: c.f[3], mid: true, rot: k < 1 ? e * 6 : Math.sin(t * 6) * .08 });
     }
-    if (phase === 'run') { const got = M.caught.length; mgText(g, got ? 'caught today: ' + got : '', M.L + 14, M.top + 8, { size: 12, col: C.sub, align: 'left' }); }
+    if (phase === 'run') { const got = M.caught.length; mgText(g, got ? 'caught today: ' + got : '', M.L + 14, M.top + 8, { size: 12, col: GC.sub, align: 'left' }); }
   },
   stats: M => [['fish caught', M.caught.length], ['new species', M.newSp], ['fish book', FISH.filter(f => save.fish[f[0]]).length + '/' + FISH.length]],
   ctx: M => ({ fish: M.caught.length }),
@@ -6038,7 +6068,7 @@ GAMES.story = {
     const portrait = W < 700, bw = Math.min(M.w - 24, 820), bx = M.cx - bw / 2;
     const sh = portrait ? M.h * .3 : M.h * .38, sy = (phase === 'run' ? M.top : Math.max(M.top, TOPY)) + 4;
     storyScene(g, n[0], t, bx, sy, bw, sh);
-    if (phase !== 'run') { mgText(g, 'lantern island', M.cx, sy + sh + 40, { size: 26, bold: true, col: C.main, font: LOGOF }); return; }
+    if (phase !== 'run') { mgText(g, 'lantern island', M.cx, sy + sh + 40, { size: 26, bold: true, col: GC.main, font: LOGOF }); return; }
     const f = Math.round(fs * (portrait ? .86 : .95)); g.font = `500 ${f}px ${FONTS[S.font]}`; g.textBaseline = 'top'; g.textAlign = 'left';
     const tx = bx + 4, lh = f * 1.5, lines = wrapLines(g, n[1], bw - 8);
     let ty = sy + sh + 16; g.globalAlpha = 1 - M.fade;
@@ -6046,9 +6076,9 @@ GAMES.story = {
       let xx = tx;
       for (let i = 0; i < ln.length; i++) {
         const gi = st + i, c = ln[i], w = g.measureText(c).width;
-        if (gi === M.pos) { g.fillStyle = M.err > 0 ? C.err : C.main; g.fillRect(xx, ty + f * 1.08, Math.max(w, f * .5), 2.5); }
-        g.fillStyle = gi < M.pos ? C.text : rgba(C.sub, .9);
-        if (gi < M.pos) g.fillStyle = C.text; else g.fillStyle = C.sub;
+        if (gi === M.pos) { g.fillStyle = M.err > 0 ? GC.err : GC.main; g.fillRect(xx, ty + f * 1.08, Math.max(w, f * .5), 2.5); }
+        g.fillStyle = gi < M.pos ? GC.text : rgba(GC.sub, .9);
+        if (gi < M.pos) g.fillStyle = GC.text; else g.fillStyle = GC.sub;
         g.fillText(c, xx, ty); xx += w;
       }
       ty += lh;
@@ -6056,15 +6086,15 @@ GAMES.story = {
     g.globalAlpha = 1;
     if (M.choices.length) {
       const cy = ty + 18, cw = Math.min(bw, M.choices.length * 260), each = cw / M.choices.length;
-      mgText(g, 'what do you do?', M.cx, cy, { size: 12, col: C.sub });
+      mgText(g, 'what do you do?', M.cx, cy, { size: 12, col: GC.sub });
       M.choices.forEach((c, i) => {
         const cx = M.cx - cw / 2 + each * (i + .5);
         c.pulse = Math.max(0, (c.pulse || 0) - .08);
         mgWord(g, c.text, c.typed, cx, cy + 30, { locked: M.target === c, pulse: c.pulse, bold: true });
-        mgText(g, c.label, cx, cy + 58, { size: 12, col: C.sub });
+        mgText(g, c.label, cx, cy + 58, { size: 12, col: GC.sub });
       });
     }
-    if (M.ending) { mgText(g, 'the end', M.cx, ty + 24, { size: 14, col: C.sub }); mgText(g, M.ending, M.cx, ty + 50, { size: 22, bold: true, col: '#ffd23f', font: LOGOF }); if (M.newEnd) mgText(g, 'new ending found!', M.cx, ty + 76, { size: 12, col: C.main }); }
+    if (M.ending) { mgText(g, 'the end', M.cx, ty + 24, { size: 14, col: GC.sub }); mgText(g, M.ending, M.cx, ty + 50, { size: 22, bold: true, col: '#ffd23f', font: LOGOF }); if (M.newEnd) mgText(g, 'new ending found!', M.cx, ty + 76, { size: 12, col: GC.main }); }
   },
   stats: M => [['ending', M.ending ? esc(M.ending) : 'not finished', true], ['endings found', Object.keys(save.story).filter(k => ENDINGS.includes(k)).length + '/' + ENDINGS.length]],
   art(g, w, h) { const s = M.px; M.px = 2; storyScene(g, 'tower', 1, 0, 0, w, h); M.px = s; },
@@ -6137,7 +6167,7 @@ GAMES.restaurant = {
   update(dt, rdt, M) {
     const p = M.px;
     M.chefT = Math.max(0, M.chefT - rdt);
-    for (const f of M.flying) { f.t += rdt / .35; if (f.t >= 1 && !f.landed) { f.landed = true; gsfx.chomp(); mgBurst(f.tx, f.ty, ['#ffd23f', '#fff', C.main], 6, 140, { up: true }); if (f.c.order.every(q => q.done) && f.c.st === 'sit') { f.c.st = 'happy'; f.c.t = 0; M.served++; mgScore(f.c.tip, f.tx, f.ty - p * 26, '#7bd65a'); sfx.coin(); haptic('LIGHT'); } } }
+    for (const f of M.flying) { f.t += rdt / .35; if (f.t >= 1 && !f.landed) { f.landed = true; gsfx.chomp(); mgBurst(f.tx, f.ty, ['#ffd23f', '#fff', GC.main], 6, 140, { up: true }); if (f.c.order.every(q => q.done) && f.c.st === 'sit') { f.c.st = 'happy'; f.c.t = 0; M.served++; mgScore(f.c.tip, f.tx, f.ty - p * 26, '#7bd65a'); sfx.coin(); haptic('LIGHT'); } } }
     M.flying = M.flying.filter(f => f.t < 1.2);
     for (let i = 0; i < M.seats.length; i++) { const c = M.seats[i]; if (!c) continue; c.t += rdt;
       if (c.st === 'walk') { c.x += (this.seatX(i) - c.x) * damp(5, rdt); if (Math.abs(c.x - this.seatX(i)) < 2) { c.x = this.seatX(i); c.st = 'sit'; gsfx.bite(); } }
@@ -6164,14 +6194,14 @@ GAMES.restaurant = {
     for (const c of M.seats) {
       if (!c || c.st !== 'sit') continue;
       c.pat -= dt;
-      if (c.pat <= 0) { c.st = 'mad'; c.t = 0; M.angry++; M.stars--; for (const o of c.order) o.dead = true; if (M.target && M.target.c === c) M.target = null; M.combo = 0; sfx.hurt(); M.shake = .5; haptic('HEAVY'); mgFloat('so slow!', c.x, this.counterY() - M.px * 30, C.err, 1.1); if (M.stars <= 0) M.over = this.overText; }
+      if (c.pat <= 0) { c.st = 'mad'; c.t = 0; M.angry++; M.stars--; for (const o of c.order) o.dead = true; if (M.target && M.target.c === c) M.target = null; M.combo = 0; sfx.hurt(); M.shake = .5; haptic('HEAVY'); mgFloat('so slow!', c.x, this.counterY() - M.px * 30, GC.err, 1.1); if (M.stars <= 0) M.over = this.overText; }
     }
   },
   draw(g, t, M) {
     const p = M.px, dk = isDark(), cy = this.counterY();
-    g.fillStyle = dk ? shade(C.bg, -.1) : '#fff3e0'; g.fillRect(0, 0, W, H);
+    g.fillStyle = dk ? shade(GC.bg, -.1) : '#fff3e0'; g.fillRect(0, 0, W, H);
     // wall stripes + window
-    g.fillStyle = dk ? rgba(C.text, .04) : '#ffe3c0'; for (let x = 0; x < W; x += p * 16) g.fillRect(x, 0, p * 8, cy);
+    g.fillStyle = dk ? rgba(GC.text, .04) : '#ffe3c0'; for (let x = 0; x < W; x += p * 16) g.fillRect(x, 0, p * 8, cy);
     const wx = M.L + M.w * .5, wy0 = M.top + p * 9;
     prect(g, wx - p * 22, wy0, p * 44, p * 12, dk ? '#2a3a5a' : '#bfe3ff'); prect(g, wx - p, wy0, p * 2, p * 12, dk ? '#3a4a6a' : '#fff'); prect(g, wx - p * 22, wy0 + p * 5, p * 44, p, dk ? '#3a4a6a' : '#fff');
     g.fillStyle = '#3a2a4a'; rr(g, wx - 72, M.top - 2, 144, p * 7, 8); g.fill();
@@ -6183,19 +6213,19 @@ GAMES.restaurant = {
       const bob = c.st === 'happy' ? -Math.abs(Math.sin(c.t * 12)) * p * 3 : c.st === 'walk' ? Math.abs(Math.sin(c.t * 10)) * p : 0;
       spr(g, 'cust', c.x, cy + p * 4 + bob, p * 1.25, { pal: c.pal, flip: c.st === 'mad' });
       if (c.st === 'happy') spr(g, 'heart', c.x + p * 8, cy - p * 18 - c.t * p * 8, p, { a: clamp(1 - c.t, 0, 1) });
-      if (c.st === 'mad') { prect(g, c.x + p * 3, cy - p * 18, p * 2, p * 2, C.err); prect(g, c.x + p * 5, cy - p * 16, p * 2, p * 2, C.err); }
+      if (c.st === 'mad') { prect(g, c.x + p * 3, cy - p * 18, p * 2, p * 2, GC.err); prect(g, c.x + p * 5, cy - p * 16, p * 2, p * 2, GC.err); }
     });
     // counter
-    prect(g, 0, cy, W, p * 6, '#c9823a'); prect(g, 0, cy, W, p * 2, '#e8a868'); prect(g, 0, cy + p * 6, W, H, dk ? shade(C.alt, -.15) : '#f2e0c8');
-    for (let x = 0; x < W; x += p * 8) for (let y = cy + p * 6, r = 0; y < H; y += p * 8, r++) if ((x / (p * 8) + r) % 2) { g.fillStyle = dk ? rgba(C.text, .05) : '#e8d0b0'; g.fillRect(x, y, p * 8, p * 8); }
+    prect(g, 0, cy, W, p * 6, '#c9823a'); prect(g, 0, cy, W, p * 2, '#e8a868'); prect(g, 0, cy + p * 6, W, H, dk ? shade(GC.alt, -.15) : '#f2e0c8');
+    for (let x = 0; x < W; x += p * 8) for (let y = cy + p * 6, r = 0; y < H; y += p * 8, r++) if ((x / (p * 8) + r) % 2) { g.fillStyle = dk ? rgba(GC.text, .05) : '#e8d0b0'; g.fillRect(x, y, p * 8, p * 8); }
     // chef in kitchen window
     spr(g, 'chef', M.cx, cy + p * 24 - M.chefT * p * 6, p * 1.3);
     // orders
     M.seats.forEach(c => {
       if (!c || c.st !== 'sit') return;
       const by = cy - p * 24 - (c.seat % 2) * fs * .9;
-      const k = c.pat / c.max, col = k > .5 ? '#7bd65a' : k > .25 ? '#ffb000' : C.err;
-      g.fillStyle = rgba(C.text, .12); g.fillRect(c.x - p * 9, by - p * 3 - c.order.length * fs * 1.7, p * 18, p * 1.5);
+      const k = c.pat / c.max, col = k > .5 ? '#7bd65a' : k > .25 ? '#ffb000' : GC.err;
+      g.fillStyle = rgba(GC.text, .12); g.fillRect(c.x - p * 9, by - p * 3 - c.order.length * fs * 1.7, p * 18, p * 1.5);
       g.fillStyle = col; g.fillRect(c.x - p * 9, by - p * 3 - c.order.length * fs * 1.7, p * 18 * k, p * 1.5);
       c.order.forEach((o, j) => {
         const oy = by - j * fs * 1.7;
@@ -6359,14 +6389,14 @@ GAMES.pet = {
     M.hud = P ? P.name + ' · ' + petStage(P)[1] : 'a mystery egg';
   },
   bar(g, x, y, w, k, col, label) {
-    const p = M.px; mgText(g, label, x, y - 9, { size: 11, col: C.sub, align: 'left' });
-    g.fillStyle = rgba(C.text, .12); rr(g, x, y, w, p * 2, p); g.fill(); g.fillStyle = col; rr(g, x, y, Math.max(p * 2, w * clamp(k, 0, 1)), p * 2, p); g.fill();
+    const p = M.px; mgText(g, label, x, y - 9, { size: 11, col: GC.sub, align: 'left' });
+    g.fillStyle = rgba(GC.text, .12); rr(g, x, y, w, p * 2, p); g.fill(); g.fillStyle = col; rr(g, x, y, Math.max(p * 2, w * clamp(k, 0, 1)), p * 2, p); g.fill();
   },
   draw(g, t, M) {
     const p = M.px, dk = isDark(), fl = M.top + M.h * .72;
-    skyGrad(g, M.top - 40, fl, dk ? shade(C.bg, -.15) : '#ffe8f2', dk ? blend(C.bg, '#3a2f5a', .4) : '#fff6e0');
-    g.fillStyle = dk ? rgba(C.text, .05) : '#ffd8e8'; for (let x = 0; x < W; x += p * 12) g.fillRect(x, M.top - 40, p * 6, fl - M.top + 40);
-    prect(g, 0, fl, W, H, dk ? shade(C.alt, -.1) : '#d8b898'); prect(g, 0, fl, W, p * 2, dk ? shade(C.alt, .1) : '#c9a07a');
+    skyGrad(g, M.top - 40, fl, dk ? shade(GC.bg, -.15) : '#ffe8f2', dk ? blend(GC.bg, '#3a2f5a', .4) : '#fff6e0');
+    g.fillStyle = dk ? rgba(GC.text, .05) : '#ffd8e8'; for (let x = 0; x < W; x += p * 12) g.fillRect(x, M.top - 40, p * 6, fl - M.top + 40);
+    prect(g, 0, fl, W, H, dk ? shade(GC.alt, -.1) : '#d8b898'); prect(g, 0, fl, W, p * 2, dk ? shade(GC.alt, .1) : '#c9a07a');
     g.fillStyle = 'rgba(0,0,0,.12)'; g.beginPath(); g.ellipse(M.cx, fl + p * 2, p * 12, p * 2.5, 0, 0, 7); g.fill();
     const P = save.pet, s = p * 1.9;
     const egg = !P || M.mode === 'egg' || M.mode === 'hatching';
@@ -6380,7 +6410,7 @@ GAMES.pet = {
       const ps = s * (1 + M.grew * .1);
       spr(g, st[2], M.cx, by, ps, { pal: { ...petPal(P), ...(M.blink > 0 ? { e: petPal(P).b, w: petPal(P).b } : {}) }, sx: 1 + b * .1, sy: 1 - b * .08 });
       const hat = HATS[save.eq.hat]; if (hat) spr(g, hat, M.cx, by - SPRITES[st[2]].h * ps * (1 - b * .08) + ps * (st[2] === 'pet0' ? 1.5 : 2.5), ps * .9);
-      if (happy < 40) mgText(g, 'z', M.cx + p * 14, by - p * 26 - (t * 10 % 10), { size: 14, col: C.sub });
+      if (happy < 40) mgText(g, 'z', M.cx + p * 14, by - p * 26 - (t * 10 % 10), { size: 14, col: GC.sub });
       if (M.grew > 0) mgText(g, 'grew into a ' + st[1] + '!', M.cx, M.top + M.h * .14, { size: 18, bold: true, col: '#ffd23f', font: LOGOF });
     }
     for (const it of M.items) { const k = it.t / .6, x = it.x + (M.cx - it.x) * k, y = it.y + (fl - p * 14 - it.y) * k - Math.sin(k * Math.PI) * p * 14; if (it.k === 'food') spr(g, 'f_' + it.f, x, y, p * 1.4, { mid: true }); else { g.fillStyle = '#ff4d6d'; g.beginPath(); g.arc(x, y, p * 3, 0, 7); g.fill(); g.fillStyle = '#fff'; g.fillRect(x - p, y - p * 2, p, p); } }
@@ -6391,15 +6421,15 @@ GAMES.pet = {
       const st = petStage(P), nx = PETSTAGE.find(s2 => s2[0] > P.xp);
       this.bar(g, M.R - bw - 14, y0, bw, nx ? (P.xp - st[0]) / (nx[0] - st[0]) : 1, '#ffd23f', nx ? 'grows up soon' : 'all grown up');
     }
-    if (phase !== 'run') { mgText(g, P ? P.name : 'a mysterious egg', M.cx, fl + p * 9, { size: 16, bold: true, col: C.text }); return; }
+    if (phase !== 'run') { mgText(g, P ? P.name : 'a mysterious egg', M.cx, fl + p * 9, { size: 16, bold: true, col: GC.text }); return; }
     const wy = fl + p * 10;
     if (M.mode === 'egg') { M.eggWord.pulse = Math.max(0, (M.eggWord.pulse || 0) - .08); mgWord(g, 'hatch', M.eggWord.typed, M.cx, wy, { locked: M.target === M.eggWord, pulse: M.eggWord.pulse }); }
-    if (M.mode === 'name') { mgText(g, 'type a name, then press enter', M.cx, wy - 6, { size: 13, col: C.sub }); mgWord(g, (M.naming || ' ') + (Math.floor(t * 2) % 2 ? '_' : ' '), 0, M.cx, wy + 26, { locked: true }); }
+    if (M.mode === 'name') { mgText(g, 'type a name, then press enter', M.cx, wy - 6, { size: 13, col: GC.sub }); mgWord(g, (M.naming || ' ') + (Math.floor(t * 2) % 2 ? '_' : ' '), 0, M.cx, wy + 26, { locked: true }); }
     if (M.mode === 'menu') {
       const n = M.acts.length, sp = Math.min(130, M.w / n);
-      M.acts.forEach((a, i) => { a.pulse = Math.max(0, (a.pulse || 0) - .08); mgWord(g, a.text, a.typed, M.cx + (i - (n - 1) / 2) * sp, wy + 4, { locked: M.target === a, pulse: a.pulse, col: a.act === 'bye' ? C.sub : null }); });
+      M.acts.forEach((a, i) => { a.pulse = Math.max(0, (a.pulse || 0) - .08); mgWord(g, a.text, a.typed, M.cx + (i - (n - 1) / 2) * sp, wy + 4, { locked: M.target === a, pulse: a.pulse, col: a.act === 'bye' ? GC.sub : null }); });
     }
-    if (M.mode === 'task' && M.task) { const T = M.task; mgText(g, T.act + ' ' + (T.i + 1) + '/' + T.words.length, M.cx, wy - 8, { size: 12, col: C.sub }); T.cur.pulse = Math.max(0, (T.cur.pulse || 0) - .08); mgWord(g, T.cur.text, T.cur.typed, M.cx, wy + 22, { locked: M.target === T.cur, pulse: T.cur.pulse, scale: 1.15 }); }
+    if (M.mode === 'task' && M.task) { const T = M.task; mgText(g, T.act + ' ' + (T.i + 1) + '/' + T.words.length, M.cx, wy - 8, { size: 12, col: GC.sub }); T.cur.pulse = Math.max(0, (T.cur.pulse || 0) - .08); mgWord(g, T.cur.text, T.cur.typed, M.cx, wy + 22, { locked: M.target === T.cur, pulse: T.cur.pulse, scale: 1.15 }); }
   },
   stats: M => save.pet ? [['pet', esc(save.pet.name) + '<br>' + petStage(save.pet)[1], true], ['things done', M.done]] : [],
   art(g, w, h) { g.fillStyle = '#ffe8f2'; g.fillRect(0, 0, w, h); g.fillStyle = '#ffd8e8'; for (let x = 0; x < w; x += 16) g.fillRect(x, 0, 8, h); g.fillStyle = '#d8b898'; g.fillRect(0, h * .78, w, h); spr(g, 'pet2', w * .5, h * .82, 4.2, { pal: { b: '#7bd65a', d: '#4f9e3a', l: '#d8f5c0' } }); spr(g, 'heart', w * .78, h * .3, 3); },
@@ -6410,7 +6440,7 @@ GAMES.pet = {
 const RHY_ROOTS = [[131, 165, 196], [110, 131, 165], [87, 110, 131], [98, 123, 147]];
 GAMES.rhythm = {
   noTimeScale: true,
-  n: 'rhythm', cat: 'challenge', diff: 'hard', unit: 'score',
+  n: 'rhythm', cat: 'challenge', diff: 'hard', unit: 'score', dark: true,
   d: 'type to the beat. land the last letter right on the line',
   rule: 'words slide toward the line to the music. type each word and press its <b>last letter right when it hits the line</b>. perfect timing scores big. miss too many and you lose the beat.',
   tip: 'hit the last letter on the line',
@@ -6511,18 +6541,18 @@ GAMES.rhythm = {
     const fr = this.front();
     for (const n of M.notes) {
       const x = hx + (n.at - M.t) / A * (M.R - hx);
-      if (n.done) { g.globalAlpha = clamp(1 - n.t * 2, 0, 1); mgWord(g, n.text, n.res === 'miss' ? 0 : n.text.length, n.res === 'miss' ? x : hx, ly - n.t * 30, { col: n.res === 'miss' ? C.err : '#fff', bg: 'rgba(20,10,40,.8)' }); g.globalAlpha = 1; continue; }
+      if (n.done) { g.globalAlpha = clamp(1 - n.t * 2, 0, 1); mgWord(g, n.text, n.res === 'miss' ? 0 : n.text.length, n.res === 'miss' ? x : hx, ly - n.t * 30, { col: n.res === 'miss' ? GC.err : '#fff', bg: 'rgba(20,10,40,.8)' }); g.globalAlpha = 1; continue; }
       n.pulse = Math.max(0, (n.pulse || 0) - .08);
       const ready = n.typed === n.text.length - 1;
       mgWord(g, n.text, n.typed, Math.max(x, hx), ly, { locked: n === fr, bg: 'rgba(20,10,40,.85)', col: '#f0e8ff', ring: ready ? '#ffd23f' : n === fr ? null : 'rgba(122,92,255,.6)', pulse: n.pulse });
     }
     // judge text
-    if (M.judge && M.judge.t < .7) { const j = M.judge, k = j.t / .7, col = { perfect: '#ffd23f', great: '#4fd1ff', good: '#7bd65a', early: '#b8a8d8', miss: C.err }[j.j]; g.globalAlpha = 1 - k; mgText(g, j.j + (j.j === 'perfect' ? '!' : ''), hx, ly - fs * 2.6 - k * 14, { size: 20 + (1 - k) * 6, bold: true, col, font: LOGOF }); g.globalAlpha = 1; }
+    if (M.judge && M.judge.t < .7) { const j = M.judge, k = j.t / .7, col = { perfect: '#ffd23f', great: '#4fd1ff', good: '#7bd65a', early: '#b8a8d8', miss: GC.err }[j.j]; g.globalAlpha = 1 - k; mgText(g, j.j + (j.j === 'perfect' ? '!' : ''), hx, ly - fs * 2.6 - k * 14, { size: 20 + (1 - k) * 6, bold: true, col, font: LOGOF }); g.globalAlpha = 1; }
     // health
     if (phase === 'run') {
       const w = Math.min(M.w * .5, 320), x = M.cx - w / 2, y = M.top + 12;
       g.fillStyle = 'rgba(255,255,255,.12)'; rr(g, x, y, w, p * 2, p); g.fill();
-      g.fillStyle = M.health < 30 ? C.err : '#ff4dc4'; rr(g, x, y, w * M.health / 100, p * 2, p); g.fill();
+      g.fillStyle = M.health < 30 ? GC.err : '#ff4dc4'; rr(g, x, y, w * M.health / 100, p * 2, p); g.fill();
       if (M.count > 0) { mgText(g, String(M.count), M.cx, M.top + M.h * .28, { size: 44, bold: true, col: '#ffd23f', font: LOGOF }); }
       if (M.levelT > 0) { g.globalAlpha = Math.min(1, M.levelT); mgText(g, 'level ' + (M.lvl + 1) + ' · ' + M.bpm + ' bpm', M.cx, M.top + M.h * .28, { size: 22, bold: true, col: '#4fd1ff', font: LOGOF }); g.globalAlpha = 1; }
       if (M.combo >= 4) mgText(g, M.combo + ' combo', M.cx, ly + fs * 2.4, { size: 14, col: '#ff4dc4', bold: true });
@@ -6567,8 +6597,8 @@ function mgCombo(a, b) {
     M.fever = FEVER_T; M.fevers = (M.fevers || 0) + 1;
     M.call = { txt: 'fever x2!', col: '#ffd23f', t: 0, big: true };
     [0, 3, 7, 10, 12, 15, 19, 24].forEach((s, i) => tone(392 * Math.pow(2, s / 12), .1, 'sawtooth', .022, 1, i * .04));
-    haptic('HEAVY'); M.shake = Math.max(M.shake, .35);
-    mgBurst(W / 2, M.top + M.h * .3, ['#ff4d6d', '#ffd23f', '#7bd65a', '#4fd1ff', '#c77dff'], 40, 420, { g: 120 });
+    haptic('HEAVY'); M.shake = Math.max(M.shake, .2);
+    mgBurst(W / 2, M.top + M.h * .3, ['#ffd23f', '#ffe9a8', '#ffffff'], 22, 360, { g: 120 });
   }
 }
 function mgFun(dt) {
@@ -6576,24 +6606,25 @@ function mgFun(dt) {
   if (M.call) { M.call.t += dt; if (M.call.t > 1.3) M.call = null; }
   if (M.fever > 0) {
     M.fever -= dt;
-    if (Math.random() < dt * 22) M.parts.push({ x: rand(0, W), y: M.bot + 4, vx: rand(-20, 20), vy: rand(-260, -140), life: rand(.6, 1.2), max: 1.2, col: pick(['#ff4d6d', '#ffd23f', '#7bd65a', '#4fd1ff', '#c77dff']), sz: pick([1, 2]), g: 40 });
-    if (M.fever <= 0) { M.fever = 0; tone(523, .18, 'triangle', .03, .5); mgFloat('fever over', W / 2, M.top + M.h * .3, C.sub); }
+    if (Math.random() < dt * 7) M.parts.push({ x: rand(0, W), y: M.bot + 4, vx: rand(-12, 12), vy: rand(-200, -110), life: rand(.7, 1.2), max: 1.2, col: pick(['#ffd23f', '#ffe9a8']), sz: 1, g: 30 });      // a few gold sparks drifting up
+    if (M.fever <= 0) { M.fever = 0; tone(523, .18, 'triangle', .03, .5); mgFloat('fever over', W / 2, M.top + M.h * .3, GC.sub); }
   }
 }
 function mgFunDraw(g, t) {
   if (M.fever > 0) {
-    const k = Math.min(1, M.fever / 1.2), hue = (t * 160) % 360, a = (.42 + .16 * Math.sin(t * 10)) * k, w = Math.max(22, Math.min(W, H) * .08);
-    const edge = (x0, y0, x1, y1, x, y, ww, hh, h2) => { const gr = g.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0, `hsla(${h2},100%,60%,${a})`); gr.addColorStop(1, `hsla(${h2},100%,60%,0)`); g.fillStyle = gr; g.fillRect(x, y, ww, hh); };
-    edge(0, 0, w, 0, 0, 0, w, H, hue); edge(W, 0, W - w, 0, W - w, 0, w, H, hue + 90);
-    edge(0, 0, 0, w, 0, 0, W, w, hue + 180); edge(0, H, 0, H - w, 0, H - w, W, w, hue + 270);
+    // fever: one steady warm glow around the edge of the screen. no color cycling and no strobing
+    const k = Math.min(1, M.fever / 1.2) * Math.min(1, (FEVER_T - M.fever) / .35 + .2), a = (.2 + .03 * Math.sin(t * 2.2)) * k, w = Math.max(16, Math.min(W, H) * .055);
+    const edge = (x0, y0, x1, y1, x, y, ww, hh) => { const gr = g.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0, `rgba(255,205,70,${a})`); gr.addColorStop(1, 'rgba(255,205,70,0)'); g.fillStyle = gr; g.fillRect(x, y, ww, hh); };
+    edge(0, 0, w, 0, 0, 0, w, H); edge(W, 0, W - w, 0, W - w, 0, w, H);
+    edge(0, 0, 0, w, 0, 0, W, w); edge(0, H, 0, H - w, 0, H - w, W, w);
   }
   if (M.call && phase === 'run') {
     const c = M.call, k = c.t, pop = k < .18 ? 1 + .7 * Math.pow(1 - k / .18, 3) : 1, a = k > .9 ? Math.max(0, 1 - (k - .9) / .4) : Math.min(1, k * 8);
-    g.save(); g.globalAlpha = a; g.translate(W / 2, M.top + M.h * (c.big ? .3 : .24) - k * 10); g.scale(pop, pop); g.rotate(Math.sin(k * 20) * .03 * (1 - Math.min(1, k * 2)));
+    g.save(); g.globalAlpha = a; g.translate(W / 2, M.top + M.h * (c.big ? .3 : .24) - k * 10); g.scale(pop, pop); 
     const f = Math.round((c.big ? 40 : 30) * Math.min(1, W / 420));
     g.font = `800 ${f}px ${LOGOF}`; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.lineWidth = Math.max(4, f * .16); g.strokeStyle = rgba(C.bg, .9); g.lineJoin = 'round'; g.strokeText(c.txt, 0, 0);
-    g.fillStyle = c.big ? `hsl(${(t * 300) % 360},100%,62%)` : c.col; g.fillText(c.txt, 0, 0);
+    g.lineWidth = Math.max(4, f * .16); g.strokeStyle = rgba(GC.bg, .9); g.lineJoin = 'round'; g.strokeText(c.txt, 0, 0);
+    g.fillStyle = c.col; g.fillText(c.txt, 0, 0);
     g.restore();
   }
 }
@@ -6610,7 +6641,7 @@ GAMES.bubble = {
   targets() { return M.bs.filter(b => !b.dead).sort((a, b) => a.y - b.y); },
   hit(b) {
     const p = M.px; b.dead = true; M.popped++;
-    const pts = mgScore(b.text.length * (b.kind === 'gold' ? 30 : 10), b.x, b.y - b.r, b.kind === 'gold' ? '#ffd23f' : C.main);
+    const pts = mgScore(b.text.length * (b.kind === 'gold' ? 30 : 10), b.x, b.y - b.r, b.kind === 'gold' ? '#ffd23f' : GC.main);
     mgBurst(b.x, b.y, b.kind === 'gold' ? ['#ffd23f', '#fff6c2'] : [b.col, '#ffffff'], 16, 220, { g: 60 });
     gsfx.pop(); haptic('LIGHT');
     if (b.kind === 'rainbow') {
@@ -6721,19 +6752,19 @@ GAMES.chain = {
     let hist = [], ws = [], tw = 0;
     for (let i = M.chain.length - 1; i >= 0 && hist.length < 6; i--) { const wd = g.measureText(M.chain[i]).width + f * 1.2; if (tw + wd + 16 > M.w - 16 && hist.length) break; hist.unshift(M.chain[i]); ws.unshift(wd); tw += wd + 16; }
     let x = M.cx - tw / 2, y = M.top + M.h * .3;
-    hist.forEach((w, i) => { const last = i === hist.length - 1; mgWord(g, w, last ? w.length - 1 : 0, x + ws[i] / 2, y, { scale: .78, col: last ? C.text : C.sub, pa: last ? .9 : .5 }); if (i < hist.length - 1) mgText(g, '→', x + ws[i] + 8, y, { size: 14, col: C.sub }); x += ws[i] + 16; });
+    hist.forEach((w, i) => { const last = i === hist.length - 1; mgWord(g, w, last ? w.length - 1 : 0, x + ws[i] / 2, y, { scale: .78, col: last ? GC.text : GC.sub, pa: last ? .9 : .5 }); if (i < hist.length - 1) mgText(g, '→', x + ws[i] + 8, y, { size: 14, col: GC.sub }); x += ws[i] + 16; });
     const need = this.need(), bx = M.cx, by = M.top + M.h * .55, sh = M.bad > 0 ? Math.sin(M.bad * 50) * 8 * M.bad : 0;
-    mgText(g, 'next word starts with', bx, by - fs * 2.1, { size: 13, col: C.sub });
+    mgText(g, 'next word starts with', bx, by - fs * 2.1, { size: 13, col: GC.sub });
     const txt = M.buf || need, typed = M.buf ? M.buf.length : 0;
     g.font = `700 ${Math.round(fs * 1.5)}px ${FONTS[S.font]}`; const w = Math.max(g.measureText(txt + '_').width, fs * 3);
-    g.fillStyle = rgba(C.bg, .85); rr(g, bx - w / 2 - 16 + sh, by - fs * 1.1, w + 32, fs * 2.2, 14); g.fill();
-    g.strokeStyle = M.ok > 0 ? '#7bd65a' : M.bad > 0 ? C.err : C.main; g.lineWidth = 2.5; g.stroke();
+    g.fillStyle = rgba(GC.bg, .85); rr(g, bx - w / 2 - 16 + sh, by - fs * 1.1, w + 32, fs * 2.2, 14); g.fill();
+    g.strokeStyle = M.ok > 0 ? '#7bd65a' : M.bad > 0 ? GC.err : GC.main; g.lineWidth = 2.5; g.stroke();
     g.textAlign = 'left'; g.textBaseline = 'middle'; let xx = bx - g.measureText(txt).width / 2 + sh;
-    if (M.buf) { g.fillStyle = C.main; g.fillText(M.buf[0], xx, by); xx += g.measureText(M.buf[0]).width; g.fillStyle = C.text; g.fillText(M.buf.slice(1), xx, by); xx += g.measureText(M.buf.slice(1)).width; }
-    else { g.fillStyle = rgba(C.main, .5); g.fillText(need, xx, by); xx += g.measureText(need).width; }
-    if (Math.floor(t * 2) % 2) { g.fillStyle = C.main; g.fillRect(xx + 2, by - fs * .55, 2.5, fs * 1.1); }
-    if (M.msgT > 0) { g.globalAlpha = Math.min(1, M.msgT * 2); mgText(g, M.msg, bx, by + fs * 1.9, { size: 14, col: M.msg.includes('+3s') || M.msg.includes('instead') ? '#7bd65a' : C.err, bold: true }); g.globalAlpha = 1; }
-    else mgText(g, 'press enter or space to lock it in', bx, by + fs * 1.9, { size: 12, col: C.sub });
+    if (M.buf) { g.fillStyle = GC.main; g.fillText(M.buf[0], xx, by); xx += g.measureText(M.buf[0]).width; g.fillStyle = GC.text; g.fillText(M.buf.slice(1), xx, by); xx += g.measureText(M.buf.slice(1)).width; }
+    else { g.fillStyle = rgba(GC.main, .5); g.fillText(need, xx, by); xx += g.measureText(need).width; }
+    if (Math.floor(t * 2) % 2) { g.fillStyle = GC.main; g.fillRect(xx + 2, by - fs * .55, 2.5, fs * 1.1); }
+    if (M.msgT > 0) { g.globalAlpha = Math.min(1, M.msgT * 2); mgText(g, M.msg, bx, by + fs * 1.9, { size: 14, col: M.msg.includes('+3s') || M.msg.includes('instead') ? '#7bd65a' : GC.err, bold: true }); g.globalAlpha = 1; }
+    else mgText(g, 'press enter or space to lock it in', bx, by + fs * 1.9, { size: 12, col: GC.sub });
   },
   stats: M => [['chain length', Math.max(0, M.chain.length - 1)], ['longest word', M.longest || '-']],
   ctx: M => ({ chain: Math.max(0, M.chain.length - 1) }),
@@ -6752,7 +6783,7 @@ GAMES.pong = {
   serve() { const A = this.arena(); M.ball = { x: A.x1 - 40, y: (A.y0 + A.y1) / 2, vx: -1, vy: rand(-.6, .6), sp: A.x1 - A.x0, text: '', typed: 0, mine: true, done: false }; this.word(); gsfx.hit(); },
   word() { const band = mgBand(Math.floor(M.rally / 4) + (M.t > 60 ? 1 : 0)); M.ball.text = mgPick(band[0], band[1]); M.ball.typed = 0; M.ball.done = false; },
   targets() { return M.ball && M.ball.mine && !M.ball.done ? [M.ball] : []; },
-  hit(b) { b.done = true; gsfx.pop(); mgFloat('ready!', b.x, b.y - 30, C.main); },
+  hit(b) { b.done = true; gsfx.pop(); mgFloat('ready!', b.x, b.y - 30, GC.main); },
   update(dt, rdt, M) {
     for (const q of M.trail) q.a -= rdt * 3; M.trail = M.trail.filter(q => q.a > 0);
     if (!dt) return;
@@ -6769,38 +6800,42 @@ GAMES.pong = {
     if (b.vx < 0 && b.x <= A.x0 + 18) {
       if (b.done) {
         b.vx = 1; b.vy = clamp((b.y - M.py) / (A.pad / 2), -1, 1) * .9 + rand(-.2, .2); b.mine = false; M.rally++; M.hits++; M.best = Math.max(M.best, M.rally);
-        mgScore(10 + M.rally * 5 + b.text.length * 3, A.x0 + 40, b.y - 30); gsfx.hit(); M.shake = .15; haptic('LIGHT'); mgBurst(A.x0 + 18, b.y, [C.main, '#fff'], 8, 200, { g: 0 });
+        mgScore(10 + M.rally * 5 + b.text.length * 3, A.x0 + 40, b.y - 30); gsfx.hit(); M.shake = .15; haptic('LIGHT'); mgBurst(A.x0 + 18, b.y, [GC.main, '#fff'], 8, 200, { g: 0 });
         if (M.rally % 10 === 0) { mgFloat(M.rally + ' rally!', M.cx, M.top + M.h * .35, '#ffd23f', 1.4); sfx.levelup(); }
       } else {
-        mgBurst(A.x0 + 10, b.y, [C.err, '#fff'], 18, 260); M.target = null; M.ball = null; M.rally = 0; M.serveT = 1.2; mgHurt(); return;
+        mgBurst(A.x0 + 10, b.y, [GC.err, '#fff'], 18, 260); M.target = null; M.ball = null; M.rally = 0; M.serveT = 1.2; mgHurt(); return;
       }
     }
     if (b.vx > 0 && b.x >= A.x1 - 18) { b.vx = -1; b.vy = rand(-.8, .8); b.mine = true; this.word(); gsfx.hit(); M.target = null; }
   },
   draw(g, t, M) {
-    const A = this.arena(), p = M.px, dk = isDark();
-    g.fillStyle = dk ? shade(C.bg, -.25) : '#1d2a3a'; g.fillRect(0, 0, W, H);
-    g.fillStyle = '#123a2a'; rr(g, A.x0 - 6, A.y0 - 6, A.x1 - A.x0 + 12, A.y1 - A.y0 + 12, 12); g.fill();
-    g.fillStyle = '#1a5a3c'; rr(g, A.x0, A.y0, A.x1 - A.x0, A.y1 - A.y0, 8); g.fill();
-    g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 2; g.strokeRect(A.x0 + 6, A.y0 + 6, A.x1 - A.x0 - 12, A.y1 - A.y0 - 12);
+    // the table takes its colors from the theme, so it matches whatever you are wearing
+    const A = this.arena(), p = M.px, dk = isDark(), aw = A.x1 - A.x0, ah = A.y1 - A.y0, my = (A.y0 + A.y1) / 2;
+    g.fillStyle = shade(GC.bg, dk ? -.25 : -.05); g.fillRect(0, 0, W, H);
+    g.fillStyle = dk ? shade(GC.alt, .07) : shade(GC.alt, -.16); rr(g, A.x0 - 6, A.y0 - 6, aw + 12, ah + 12, 12); g.fill();
+    g.fillStyle = dk ? blend(GC.alt, GC.bg, .4) : shade(GC.alt, -.03); rr(g, A.x0, A.y0, aw, ah, 8); g.fill();
+    const gl = g.createRadialGradient(M.cx, my, 10, M.cx, my, Math.max(aw, ah) * .6); gl.addColorStop(0, rgba(GC.main, dk ? .08 : .06)); gl.addColorStop(1, rgba(GC.main, 0)); g.fillStyle = gl; g.fillRect(A.x0, A.y0, aw, ah);
+    g.strokeStyle = rgba(GC.text, dk ? .3 : .38); g.lineWidth = 2; g.strokeRect(A.x0 + 6, A.y0 + 6, aw - 12, ah - 12);
     g.setLineDash([8, 8]); g.beginPath(); g.moveTo(M.cx, A.y0 + 6); g.lineTo(M.cx, A.y1 - 6); g.stroke(); g.setLineDash([]);
-    if (phase === 'run') { mgText(g, String(M.rally), M.cx - 40, A.y0 + 40, { size: 34, bold: true, col: 'rgba(255,255,255,.25)', font: LOGOF }); mgText(g, 'cpu', M.cx + 40, A.y0 + 40, { size: 18, col: 'rgba(255,255,255,.2)' }); }
+    if (phase === 'run') { mgText(g, String(M.rally), M.cx - 40, A.y0 + 40, { size: 34, bold: true, col: rgba(GC.text, .2), font: LOGOF }); mgText(g, 'cpu', M.cx + 40, A.y0 + 40, { size: 18, col: rgba(GC.text, .18) }); }
     const ph = A.pad, pw = Math.max(8, p * 3);
-    const py = phase === 'run' ? M.py || (A.y0 + A.y1) / 2 : (A.y0 + A.y1) / 2 + Math.sin(t) * 30, cy = phase === 'run' ? M.cy || (A.y0 + A.y1) / 2 : (A.y0 + A.y1) / 2 - Math.sin(t) * 30;
-    g.fillStyle = C.main; g.shadowColor = C.main; g.shadowBlur = 14; rr(g, A.x0 + 10, py - ph / 2, pw, ph, 4); g.fill(); g.shadowBlur = 0;
-    g.fillStyle = '#e8eef7'; rr(g, A.x1 - 10 - pw, cy - ph / 2, pw, ph, 4); g.fill();
-    for (const q of M.trail) { g.fillStyle = `rgba(255,255,255,${q.a * .35})`; g.beginPath(); g.arc(q.x, q.y, 6 * q.a + 2, 0, 7); g.fill(); }
+    const py = phase === 'run' ? M.py || my : my + Math.sin(t) * 30, cy = phase === 'run' ? M.cy || my : my - Math.sin(t) * 30;
+    g.fillStyle = GC.main; if (dk) { g.shadowColor = GC.main; g.shadowBlur = 12; } rr(g, A.x0 + 10, py - ph / 2, pw, ph, 4); g.fill(); g.shadowBlur = 0;
+    g.fillStyle = rgba(GC.text, .85); rr(g, A.x1 - 10 - pw, cy - ph / 2, pw, ph, 4); g.fill();
+    for (const q of M.trail) { g.fillStyle = rgba(GC.text, q.a * .3); g.beginPath(); g.arc(q.x, q.y, 6 * q.a + 2, 0, 7); g.fill(); }
     const b = M.ball;
     if (b) {
-      g.fillStyle = b.mine && !b.done ? '#ffd23f' : '#ffffff'; g.beginPath(); g.arc(b.x, b.y, Math.max(7, p * 2.4), 0, 7); g.fill();
-      if (b.mine && !b.done) { b.pulse = Math.max(0, (b.pulse || 0) - .08); mgWord(g, b.text, b.typed, clamp(b.x, A.x0 + 70, A.x1 - 70), b.y - fs * 1.4, { locked: M.target === b, pulse: b.pulse }); }
-      if (b.mine && b.done) mgText(g, '✓', b.x, b.y - fs * 1.2, { size: 18, bold: true, col: C.main });
-    } else if (phase === 'run') mgText(g, 'serve…', M.cx, (A.y0 + A.y1) / 2, { size: 16, col: 'rgba(255,255,255,.6)' });
+      const br = Math.max(7, p * 2.4), hot = b.mine && !b.done;
+      if (hot) { g.fillStyle = rgba(GC.main, .25); g.beginPath(); g.arc(b.x, b.y, br * 1.8, 0, 7); g.fill(); }
+      g.fillStyle = hot ? GC.main : GC.text; g.beginPath(); g.arc(b.x, b.y, br, 0, 7); g.fill();
+      if (hot) { b.pulse = Math.max(0, (b.pulse || 0) - .08); mgWord(g, b.text, b.typed, clamp(b.x, A.x0 + 70, A.x1 - 70), b.y - fs * 1.4, { locked: M.target === b, pulse: b.pulse }); }
+      if (b.mine && b.done) mgText(g, '✓', b.x, b.y - fs * 1.2, { size: 18, bold: true, col: GC.main });
+    } else if (phase === 'run') mgText(g, 'serve…', M.cx, my, { size: 16, col: GC.sub });
   },
   powerups: true,
   stats: M => [['best rally', M.best], ['returns', M.hits]],
   ctx: M => ({ rally: M.best }),
-  art(g, w, h) { g.fillStyle = '#1a5a3c'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 2; g.setLineDash([6, 6]); g.beginPath(); g.moveTo(w / 2, 0); g.lineTo(w / 2, h); g.stroke(); g.setLineDash([]); g.fillStyle = '#ffd23f'; g.fillRect(14, h * .3, 8, 40); g.fillStyle = '#fff'; g.fillRect(w - 22, h * .45, 8, 40); g.beginPath(); g.arc(w * .62, h * .4, 7, 0, 7); g.fill(); },
+  art(g, w, h) { g.fillStyle = '#1e2433'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(255,255,255,.4)'; g.lineWidth = 2; g.setLineDash([6, 6]); g.beginPath(); g.moveTo(w / 2, 0); g.lineTo(w / 2, h); g.stroke(); g.setLineDash([]); g.fillStyle = '#ffd23f'; g.fillRect(14, h * .3, 8, 40); g.fillStyle = '#fff'; g.fillRect(w - 22, h * .45, 8, 40); g.beginPath(); g.arc(w * .62, h * .4, 7, 0, 7); g.fill(); },
 };
 STARS.bubble = [800, 2500, 6000]; STARS.chain = [500, 2000, 5000]; STARS.pong = [400, 1500, 4000];
 
@@ -6926,6 +6961,10 @@ const KID_PALS = [
 ];
 const SKIN_T = ['#ffdcc2', '#f2c39b', '#e0a273', '#c07f4f', '#8d5a36'];
 
+const SNOW_PAL = {
+  day: { sky: ['#7fb6e6', '#c4def6', '#dcebf9'], sun: 'rgba(255,250,220,.9)', halo: 'rgba(255,250,220,.22)', far: '#b3d1ee', pine: '#5f8fa8', cap: '#f4f8ff', near: '#d6e7f8', ground: ['#e4eefa', '#c6d9ef'], fort: '#ffffff', fortLow: '#c9dcf0', brick: 'rgba(80,120,170,.55)', shade: 'rgba(50,90,140,.3)', mine: '#f4f9ff', ball: '#ffffff', edge: 'rgba(80,110,150,.55)' },
+  night: { sky: ['#0b132d', '#1a2a52', '#33507f'], sun: 'rgba(236,242,255,.95)', halo: 'rgba(200,220,255,.14)', far: '#22365f', pine: '#12213d', cap: '#8ea9d3', near: '#4a6796', ground: ['#5a78a8', '#39527f'], fort: '#c8d9f2', fortLow: '#93abd2', brick: 'rgba(30,50,95,.6)', shade: 'rgba(6,14,36,.42)', mine: '#7f9bc6', ball: '#f2f7ff', edge: 'rgba(20,40,80,.6)' },
+};
 GAMES.snowball = {
   n: 'snowball fight', cat: 'action', diff: 'medium', lives: 3, unit: 'score', winter: true,
   d: 'kids pop up behind snow forts. type to throw first',
@@ -6933,7 +6972,7 @@ GAMES.snowball = {
   tip: 'type a kid’s word before their meter fills',
   overText: 'snowed under!',
   start(M) { Object.assign(M, { kids: [], balls: [], mine: [], splats: [], wave: 0, left: 0, spawn: 1, brk: 0, snowHits: 0, bestWave: 0, manT: 18, man: null, fx: [] }); this.nextWave(M); },
-  nextWave(M) { M.wave++; M.bestWave = M.wave; M.left = 5 + M.wave * 2; M.spawn = 1.2; M.brk = 2.2; mgFloat('round ' + M.wave, M.cx, M.top + M.h * .32, '#ffffff', 1.5); },
+  nextWave(M) { M.wave++; M.bestWave = M.wave; M.left = 5 + M.wave * 2; M.spawn = 1.2; M.brk = 2.2; mgFloat('round ' + M.wave, M.cx, M.top + M.h * .32, GC.text, 1.5); },
   slots() {
     const top = M.top, h = M.h, back = top + h * .42, front = top + h * .7, L = M.L, w = M.w;
     return [[L + w * .2, back, .78], [L + w * .5, back, .78], [L + w * .8, back, .78], [L + w * .3, front, 1.1], [L + w * .7, front, 1.1]];
@@ -7011,16 +7050,21 @@ GAMES.snowball = {
     if (M.man && !M.man.done) { M.man.x += M.man.v * dt; if (M.man.x < M.L - 80 || M.man.x > M.R + 80) M.man = null; }
   },
   draw(g, t, M) {
-    const p = M.px, S5 = this.slots(), sky = g.createLinearGradient(0, 0, 0, H);
-    sky.addColorStop(0, '#7fb6e6'); sky.addColorStop(.55, '#cfe6fa'); sky.addColorStop(1, '#eef6ff');
+    const p = M.px, S5 = this.slots(), dk = isDark(), Q = SNOW_PAL[dk ? 'night' : 'day'], hz = M.top + M.h * .36, sky = g.createLinearGradient(0, 0, 0, hz);
+    sky.addColorStop(0, Q.sky[0]); sky.addColorStop(.6, Q.sky[1]); sky.addColorStop(1, Q.sky[2]);
     g.fillStyle = sky; g.fillRect(0, 0, W, H);
-    // sun + hills + pines
-    g.fillStyle = 'rgba(255,250,220,.8)'; g.beginPath(); g.arc(M.L + M.w * .85, M.top + M.h * .08, p * 9, 0, 7); g.fill();
+    if (dk) stars(g, 9, 26, M.top, M.top + M.h * .2, t, true);
+    // sun or moon, then hills and pines
+    const sx = M.L + M.w * .85, sy = M.top + M.h * .08;
+    g.fillStyle = Q.halo; g.beginPath(); g.arc(sx, sy, p * 17, 0, 7); g.fill();
+    g.fillStyle = Q.sun; g.beginPath(); g.arc(sx, sy, p * 9, 0, 7); g.fill();
     const hill = (base, amp, col, f, ph) => { g.fillStyle = col; g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= W + 8; x += 8) g.lineTo(x, base - amp * (.5 + .5 * Math.sin(x / W * 6.28 * f + ph))); g.lineTo(W, H); g.fill(); };
-    hill(M.top + M.h * .3, M.h * .1, '#b9d6f0', 1.3, 1);
-    for (let i = 0; i < 14; i++) { const x = (i * 97.3 % 1) * W + i * W / 14, y = M.top + M.h * .3 + Math.sin(i * 2.1) * p * 2, s = p * (2.2 + (i % 3) * .6); g.fillStyle = '#5f8fa8'; g.beginPath(); g.moveTo(x, y - s * 6); g.lineTo(x + s * 2.4, y); g.lineTo(x - s * 2.4, y); g.fill(); g.fillStyle = '#f4f8ff'; g.beginPath(); g.moveTo(x, y - s * 6); g.lineTo(x + s * .9, y - s * 4); g.lineTo(x - s * .9, y - s * 4); g.fill(); }
-    hill(M.top + M.h * .36, M.h * .05, '#e6f1fb', .8, 3);
-    g.fillStyle = '#f4f8ff'; g.fillRect(0, M.top + M.h * .36, W, H);
+    hill(M.top + M.h * .3, M.h * .1, Q.far, 1.3, 1);
+    for (let i = 0; i < 14; i++) { const x = (i * 97.3 % 1) * W + i * W / 14, y = M.top + M.h * .3 + Math.sin(i * 2.1) * p * 2, s = p * (2.2 + (i % 3) * .6); g.fillStyle = Q.pine; g.beginPath(); g.moveTo(x, y - s * 6); g.lineTo(x + s * 2.4, y); g.lineTo(x - s * 2.4, y); g.fill(); g.fillStyle = Q.cap; g.beginPath(); g.moveTo(x, y - s * 6); g.lineTo(x + s * .9, y - s * 4); g.lineTo(x - s * .9, y - s * 4); g.fill(); }
+    hill(hz, M.h * .05, Q.near, .8, 3);
+    const gd = g.createLinearGradient(0, hz, 0, H); gd.addColorStop(0, Q.ground[0]); gd.addColorStop(1, Q.ground[1]);
+    g.fillStyle = gd; g.fillRect(0, hz, W, H);
+    mgSnow(g);
     // snowman
     const man = M.man;
     if (man) { spr(g, 'snowman', man.x, man.y + p * 2, clamp(M.w / 78, p, p * 1.8) * man.sc * 1.2, { a: man.dead ? clamp(man.dead, 0, 1) : 1, white: man.dead ? 1 - man.dead : 0 }); }
@@ -7035,14 +7079,14 @@ GAMES.snowball = {
         spr(g, 'kid', k.x, ky + wob, s * 1.15, { pal: k.pal, white: k.hitT, sx: k.big ? 1.25 : 1, sy: k.big ? 1.15 : 1 });
         g.restore();
         // snowball held up while winding up
-        if (!k.down && !k.done && rise >= 1) { const hx = k.x + s * 6, hy = ky - s * (9 + k.charge * 5); g.fillStyle = '#ffffff'; g.beginPath(); g.arc(hx, hy, s * 1.8, 0, 7); g.fill(); g.strokeStyle = 'rgba(80,110,150,.5)'; g.lineWidth = 1; g.stroke(); }
+        if (!k.down && !k.done && rise >= 1) { const hx = k.x + s * 6, hy = ky - s * (9 + k.charge * 5); g.fillStyle = Q.ball; g.beginPath(); g.arc(hx, hy, s * 1.8, 0, 7); g.fill(); g.strokeStyle = Q.edge; g.lineWidth = 1; g.stroke(); }
       }
       // the fort
       const fw = s * 16, fh = s * 7;
-      g.fillStyle = 'rgba(70,110,160,.22)'; g.beginPath(); g.ellipse(x, y + s * 1.2, fw * .62, s * 1.6, 0, 0, 7); g.fill();
-      g.fillStyle = '#ffffff'; rr(g, x - fw / 2, y - fh, fw, fh + s, s * 3); g.fill();
-      g.fillStyle = '#dbe9f7'; rr(g, x - fw / 2, y - fh * .35, fw, fh * .35 + s, s * 2); g.fill();
-      g.strokeStyle = 'rgba(120,160,200,.45)'; g.lineWidth = Math.max(1, s * .4);
+      g.fillStyle = Q.shade; g.beginPath(); g.ellipse(x, y + s * 1.2, fw * .64, s * 1.9, 0, 0, 7); g.fill();
+      g.fillStyle = Q.fort; rr(g, x - fw / 2, y - fh, fw, fh + s, s * 3); g.fill();
+      g.fillStyle = Q.fortLow; rr(g, x - fw / 2, y - fh * .35, fw, fh * .35 + s, s * 2); g.fill();
+      g.strokeStyle = Q.brick; g.lineWidth = Math.max(1, s * .4);
       for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) { const bx = x - fw / 2 + (c + (r % 2 ? .5 : 0)) * fw / 4, by = y - fh + r * fh / 2; if (bx + fw / 4 > x + fw / 2 + 1) continue; g.strokeRect(bx + 2, by + 2, fw / 4 - 4, fh / 2 - 2); }
       // throw meter + word
       if (k && !k.down && !k.done && k.up >= 1) {
@@ -7055,7 +7099,7 @@ GAMES.snowball = {
     }
     if (man && !man.done) mgWord(g, man.text, man.typed, man.x, man.y - clamp(M.w / 78, p, p * 1.8) * 19, { locked: M.target === man });
     // my snowballs (from the bottom toward the kid)
-    for (const b of M.mine) { const u = clamp(b.t, 0, 1), x = b.x0 + (b.x1 - b.x0) * u, y = b.y0 + (b.y1 - b.y0) * u - Math.sin(u * Math.PI) * M.h * .18, r = p * (5 - u * 3); g.fillStyle = '#ffffff'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.strokeStyle = 'rgba(80,110,150,.4)'; g.stroke(); }
+    for (const b of M.mine) { const u = clamp(b.t, 0, 1), x = b.x0 + (b.x1 - b.x0) * u, y = b.y0 + (b.y1 - b.y0) * u - Math.sin(u * Math.PI) * M.h * .18, r = p * (5 - u * 3); g.fillStyle = Q.ball; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.strokeStyle = Q.edge; g.stroke(); }
     // their snowballs (growing as they come at you)
     for (const b of M.balls) { const u = clamp(b.t, 0, 1), x = b.x0 + (b.x1 - b.x0) * u, y = b.y0 + (b.y1 - b.y0) * u - Math.sin(u * Math.PI) * M.h * .12, r = p * 1.6 + u * u * p * 14; g.fillStyle = 'rgba(60,90,130,.18)'; g.beginPath(); g.arc(x + r * .2, y + r * .25, r, 0, 7); g.fill(); g.fillStyle = '#ffffff'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.fillStyle = '#dfeaf6'; g.beginPath(); g.arc(x + r * .25, y + r * .25, r * .6, 0, 7); g.fill(); }
     // splats on the screen
@@ -7068,7 +7112,7 @@ GAMES.snowball = {
       g.globalAlpha = 1;
     }
     // your own fort along the bottom
-    g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= W + 10; x += 10) g.lineTo(x, M.bot + 6 - Math.abs(Math.sin(x * .013)) * p * 3); g.lineTo(W, H); g.fill();
+    g.fillStyle = Q.mine; g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= W + 10; x += 10) g.lineTo(x, M.bot + 6 - Math.abs(Math.sin(x * .013)) * p * 3); g.lineTo(W, H); g.fill();
     if (phase !== 'run') mgText(g, 'snowball fight', M.cx, M.top + M.h * .12, { size: 26, bold: true, col: '#ffffff', font: LOGOF, shadow: 'rgba(40,70,110,.5)' });
   },
   powerups: true,
@@ -7110,14 +7154,14 @@ const SNOWFX = (() => {
   return { sync };
 })();
 
-/* ---- snow inside the games ---- */
+/* ---- snow inside the outdoor games. each game draws it behind its characters and words, never on top of the play ---- */
 const gameSnow = [];
-function mgWinterDraw(g) {
+function mgSnow(g, top, bot, a) {
   if (!winterOn() || reduceMotion) return;
-  if (!gameSnow.length) for (let i = 0; i < 46; i++) gameSnow.push({ x: Math.random(), y: Math.random(), r: Math.random() * 1.6 + .8, v: Math.random() * .04 + .04, p: Math.random() * 6.28 });
-  const now = performance.now();
-  g.fillStyle = '#ffffff';
-  for (const f of gameSnow) { f.y += f.v * f.r / 60; if (f.y > 1.02) { f.y = -.02; f.x = Math.random(); } const x = f.x * W + Math.sin(now * .0008 + f.p) * 8; g.globalAlpha = .55; g.beginPath(); g.arc(x, f.y * H, f.r * 1.4, 0, 6.28); g.fill(); }
+  if (!gameSnow.length) for (let i = 0; i < 30; i++) gameSnow.push({ x: Math.random(), y: Math.random(), r: Math.random() * 1.1 + .7, v: Math.random() * .035 + .035, p: Math.random() * 6.28 });
+  const now = performance.now(), y0 = top == null ? 0 : top, y1 = bot == null ? H : bot;
+  g.fillStyle = '#ffffff'; g.globalAlpha = a || .42;
+  for (const f of gameSnow) { f.y += f.v * f.r / 60; if (f.y > 1.02) { f.y = -.02; f.x = Math.random(); } g.beginPath(); g.arc(f.x * W + Math.sin(now * .0006 + f.p) * 6, y0 + f.y * (y1 - y0), f.r * 1.3, 0, 6.28); g.fill(); }
   g.globalAlpha = 1;
 }
 
@@ -7693,6 +7737,7 @@ function applySettings(skipCaret) {
   caretEl.className = 'st-' + S.caretStyle;
   app.classList.toggle('tglow', !!(THEME_X[S.theme] || {}).glow);
   applySkin(S.theme);
+  if (typeof mgInk === 'function') mgInk();
   try { SNOWFX.sync(); } catch (e) {}
   app.classList.toggle('tlight', lum0(t[0]) > .5);
   app.classList.toggle('focusmode', S.focusMode);
