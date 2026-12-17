@@ -629,6 +629,67 @@ nav.icons .navav.on .avi{box-shadow:0 0 0 2px var(--main)}
   .au-card{padding:22px 20px 18px}
 }
 @media (max-width:820px){.au-info::before{display:none}}
+/* ===== winter ===== */
+#snowfx{position:fixed;inset:0;pointer-events:none;z-index:60}
+body.authing #snowfx{z-index:210}
+.winter #keymap{position:relative}
+.winter #keymap::before{content:"";position:absolute;left:6px;right:6px;top:-6px;height:12px;z-index:2;pointer-events:none;background:radial-gradient(circle at 9px 0,#fff 8.5px,transparent 9.5px) 0 0/18px 12px repeat-x;filter:drop-shadow(0 2px 2px rgba(0,30,80,.18));opacity:.92}
+.winter #logo{position:relative}
+.winter #logo::before{content:"";position:absolute;left:-6px;top:-12px;width:26px;height:20px;z-index:2;pointer-events:none;background:radial-gradient(circle at 4px 15px,#fff 3.5px,transparent 4.5px),linear-gradient(#fff,#fff) 6px 14px/20px 5px no-repeat,conic-gradient(from 200deg at 70% 100%,transparent 0 10%,#e63946 10% 38%,transparent 38%) 0 0/100% 16px no-repeat;transform:rotate(-18deg)}
+.winter .gcard{position:relative}
+.winter .gcard::after{content:"";position:absolute;left:10px;right:10px;top:-4px;height:9px;pointer-events:none;background:radial-gradient(circle at 7px 0,#fff 6.5px,transparent 7.5px) 0 0/14px 9px repeat-x;opacity:.9}
+.wevent{position:relative;display:flex;align-items:center;gap:14px;width:100%;padding:12px;margin:0 0 16px;border-radius:20px;text-align:left;color:#fff;background:linear-gradient(120deg,#1f3f7a,#3f7fd9 55%,#8fc6ff);box-shadow:0 16px 36px -18px #3f7fd9;overflow:hidden}
+.wevent::before{content:"";position:absolute;inset:0;background:radial-gradient(2px 2px at 20% 30%,#fff 60%,transparent),radial-gradient(2px 2px at 60% 15%,#fff 60%,transparent),radial-gradient(1.5px 1.5px at 85% 70%,#fff 60%,transparent),radial-gradient(2px 2px at 40% 80%,#fff 60%,transparent);opacity:.7;pointer-events:none}
+.wevent>*{position:relative}
+.weart{flex:none;width:96px;height:64px;border-radius:12px;overflow:hidden;box-shadow:0 0 0 2px rgba(255,255,255,.4)}
+.weart canvas,.weart img{width:100%;height:100%;display:block}
+.wetx{flex:1;min-width:0}
+.wetx span{display:flex;align-items:center;gap:6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.9}
+.wetx b{display:block;font-family:var(--logo);font-weight:400;font-size:24px;line-height:1.1;margin:2px 0}
+.wetx em{display:block;font-style:normal;font-size:12px;opacity:.9;line-height:1.35}
+.wego{flex:none;font-style:normal;font-weight:800;font-size:14px;padding:9px 16px;border-radius:999px;background:#fff;color:#1f3f7a}
+@media (max-width:520px){.weart{width:70px;height:52px}.wetx b{font-size:20px}.wego{display:none}}
+.sp-ban{width:100%;height:100%;display:flex;align-items:flex-end;justify-content:center;background-size:cover!important;border-radius:10px}
+.sp-ban i{width:34px;height:34px;border-radius:50%;background:var(--alt);margin-bottom:-6px;box-shadow:0 0 0 3px var(--alt)}
+.sp-bd{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+.sp-bd .bdm{display:block;width:64%;height:70%;border-radius:12px;border:var(--bw,2px) solid var(--sub);background:var(--alt)}
+.sbtn.lock{display:inline-flex;align-items:center;gap:5px;color:var(--sub);background:var(--bg)}
+.pcard.bd-hall,.bdm.bd-hall{--bw:4px;background:linear-gradient(var(--alt),var(--alt)) padding-box,conic-gradient(from var(--bga),#ffcf4a,#ff5a1f,#ff4fd8,#7b4fd6,#36f1ff,#ffcf4a) border-box;animation:bdspin 3s linear infinite;box-shadow:0 0 30px -6px #ffcf4a}
+.pcard.bd-frost,.bdm.bd-frost{--bw:4px;background:linear-gradient(var(--alt),var(--alt)) padding-box,repeating-conic-gradient(from var(--bga),#ffffff 0 10deg,#9fd8ff 10deg 20deg) border-box;animation:bdspin 14s linear infinite;box-shadow:0 0 22px -4px #9fd8ff}
+.pcstk{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:#ff7a2a;background:color-mix(in srgb,#ff7a2a 14%,transparent);padding:3px 9px;border-radius:999px}
+/* streak */
+.stkchip{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;font-size:13px;background:var(--alt);color:var(--sub);font-variant-numeric:tabular-nums}
+.stkchip.hot{color:#ff7a2a;background:color-mix(in srgb,#ff7a2a 15%,var(--alt))}
+.stkchip.risk{color:#ffb13d}
+.stkchip.risk .flm{animation:stkwob 1.4s ease-in-out infinite}
+.stkchip.pop{animation:stkpop .6s cubic-bezier(.34,1.56,.64,1)}
+@keyframes stkpop{40%{transform:scale(1.35)}}
+@keyframes stkwob{50%{transform:rotate(-10deg) scale(1.1)}}
+.stkm,.stkcel{text-align:center}
+.stkbig{position:relative;display:inline-flex;align-items:center;justify-content:center;color:#ff7a2a;filter:drop-shadow(0 8px 20px #ff7a2a66);margin:4px auto}
+.stkbig.cold{color:var(--sub);filter:none}
+.stkbig b{position:absolute;bottom:6px;font-size:22px;color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.4);font-variant-numeric:tabular-nums}
+.stklead{color:var(--text);margin:4px 0 14px}
+.stkweek{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:16px}
+.stkd{display:flex;flex-direction:column;align-items:center;gap:4px}
+.stkd i{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--bg);color:#ff7a2a}
+.stkd.on i{background:color-mix(in srgb,#ff7a2a 20%,var(--bg))}
+.stkd.today i{box-shadow:0 0 0 2px var(--main)}
+.stkd small{font-size:11px;color:var(--sub)}
+.stknext{background:var(--bg);border-radius:14px;padding:12px;text-align:left;margin-bottom:12px}
+.stknext small{display:block;font-size:11px;color:var(--sub)}
+.stknext b{display:block;font-size:14px;color:var(--text);margin:2px 0 8px}
+.stkbar{height:8px;border-radius:99px;background:var(--alt);overflow:hidden}
+.stkbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ffb13d,#ff5a1f)}
+.stklist{display:grid;gap:4px;text-align:left;max-height:180px;overflow-y:auto}
+.stklist div{display:flex;align-items:center;gap:10px;font-size:13px;padding:7px 10px;border-radius:10px;background:var(--bg)}
+.stklist span{flex:none;width:58px;font-weight:700;color:var(--sub)}
+.stklist em{flex:1;font-style:normal;color:var(--text)}
+.stklist .got span{color:#ff7a2a}
+.stklist .got svg{color:var(--main)}
+.stkbest{font-size:12px;color:var(--sub);margin-top:12px}
+.stkgift{display:flex;flex-direction:column;gap:8px;align-items:center;margin-top:10px}
+.stkgift span{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:12px;background:var(--bg);color:var(--text)}
 
 /*MG_CSS_END*/
 </style>
@@ -1854,7 +1915,7 @@ const SDEF = {
   smoothCaret: 'fast', caretStyle: 'line', blinkCaret: true, paceCaret: 'off', paceWpm: 80,
   theme: 'serika dark', font: 'roboto mono', fontSize: 'auto', lines: 3, timerStyle: 'text', liveWpm: false, liveAcc: false,
   keymap: 'off', focusMode: true, typingTrail: true, streakFlame: true, smoothLines: true, hideExtra: false,
-  arcadeDifficulty: 'normal', arcadeUpgrades: true, arcadeLives: 3, powerups: true, arcadeShake: true,
+  arcadeDifficulty: 'normal', arcadeUpgrades: true, arcadeLives: 3, powerups: true, arcadeShake: true, winterFx: true, lowGfx: false,
 };
 const SAVE_KEY = 'keyfall_save_v1';
 let save = loadSave();
@@ -4117,6 +4178,7 @@ function mgRender(t) {
     mgText(g, f.txt, f.x, f.y, { size: 15 * f.size + (1 - k) * 2, col: f.col, bold: true, shadow: rgba(C.bg, .7) });
   }
   g.globalAlpha = 1;
+  mgWinterDraw(g);
   g.restore();
   mgPowerDraw(g, t);
   mgFunDraw(g, t);
@@ -6505,6 +6567,243 @@ $('gMusic').addEventListener('click', () => { audioUnlock(); S.gameMusic = S.gam
 function syncMusicBtn() { $('gMusic').classList.toggle('off', S.gameMusic !== 'on'); }
 syncMusicBtn();
 
+/* =================== winter event: snowball fight + snow everywhere =================== */
+function isWinter(d = new Date()) { const m = d.getMonth(); return m === 11 || m <= 1; }   // December to the end of February
+const winterOn = () => isWinter() && S.winterFx !== false && !S.lowGfx;
+
+defSpr('kid', { k: OUT, w: '#ffffff', h: '#e63946', s: '#f2c39b', e: '#1c1726', f: '#ffd23f', c: '#3a86ff', p: '#2c3550' }, [
+  '....kk....',
+  '...kwwk...',
+  '..khhhhk..',
+  '.khhhhhhk.',
+  '.kwwwwwwk.',
+  '.kssssssk.',
+  '.ksessesk.',
+  '.kssssssk.',
+  '.kffffffk.',
+  'kcccccfcck',
+  'kcccccfck.',
+  '.kcccccck.',
+  '.kppkkppk.',
+  '.kkk..kkk.',
+]);
+defSpr('snowman', { k: OUT, w: '#f4f8ff', o: '#ff8a3d', e: '#1c1726', h: '#2a2f3a', r: '#e63946', b: '#6b4a2a' }, [
+  '...khhhk...',
+  '...khhhk...',
+  '..krrrrrk..',
+  '...kwwwk...',
+  '..kwewewk..',
+  '..kwwoowk..',
+  '...kwwwk...',
+  'b.kwwwwwk.b',
+  '.bkwwewwkb.',
+  '.kwwwwwwwk.',
+  'kwwwwewwwwk',
+  'kwwwwwwwwwk',
+  '.kwwwwwwwk.',
+  '..kkkkkkk..',
+]);
+const KID_PALS = [
+  { h: '#e63946', c: '#3a86ff', f: '#ffd23f' }, { h: '#2ec4b6', c: '#ff8a3d', f: '#ffffff' }, { h: '#8b5cf6', c: '#22b86a', f: '#ff5fa2' },
+  { h: '#ffd23f', c: '#e63946', f: '#3a86ff' }, { h: '#ff5fa2', c: '#2a2f3a', f: '#7cf3ff' }, { h: '#3a86ff', c: '#ffd23f', f: '#e63946' },
+];
+const SKIN_T = ['#ffdcc2', '#f2c39b', '#e0a273', '#c07f4f', '#8d5a36'];
+
+GAMES.snowball = {
+  n: 'snowball fight', cat: 'action', diff: 'medium', lives: 3, unit: 'score', winter: true,
+  d: 'kids pop up behind snow forts. type to throw first',
+  rule: 'kids pop up behind the snow forts with a word. <b>type their word to hit them</b> with a snowball before their throw meter fills. if they throw first you get a face full of snow and lose a heart.',
+  tip: 'type a kid’s word before their meter fills',
+  overText: 'snowed under!',
+  start(M) { Object.assign(M, { kids: [], balls: [], mine: [], splats: [], wave: 0, left: 0, spawn: 1, brk: 0, snowHits: 0, bestWave: 0, manT: 18, man: null, fx: [] }); this.nextWave(M); },
+  nextWave(M) { M.wave++; M.bestWave = M.wave; M.left = 5 + M.wave * 2; M.spawn = 1.2; M.brk = 2.2; mgFloat('round ' + M.wave, M.cx, M.top + M.h * .32, '#ffffff', 1.5); },
+  slots() {
+    const top = M.top, h = M.h, back = top + h * .42, front = top + h * .7, L = M.L, w = M.w;
+    return [[L + w * .2, back, .78], [L + w * .5, back, .78], [L + w * .8, back, .78], [L + w * .3, front, 1.1], [L + w * .7, front, 1.1]];
+  },
+  targets() { const t = M.kids.filter(k => !k.done && k.up > .6); if (M.man && !M.man.done) t.push(M.man); return t; },
+  hit(k) {
+    k.done = true; const p = clamp(M.w / 78, M.px, M.px * 1.8);
+    const hx = k.x, hy = k.isMan ? k.y - p * 10 : k.y - p * 12 * k.sc;
+    M.mine.push({ x0: M.cx + rand(-30, 30), y0: M.bot + 10, x1: hx, y1: hy, t: 0, k });
+    gsfx.laser(); haptic('LIGHT');
+  },
+  land(k) {
+    const p = clamp(M.w / 78, M.px, M.px * 1.8), sc = k.sc || 1;
+    if (k.big && k.hp > 1) { k.hp--; k.done = false; k.text = mgPick(5, 8, mgAvoid()); k.typed = 0; k.charge = Math.max(0, k.charge - .25); k.hitT = 1; mgScore(25, k.x, k.y - p * 20 * sc); mgBurst(k.x, k.y - p * 12 * sc, ['#ffffff', '#dfefff'], 12, 200, { up: true }); sfx.hit && sfx.hit(); return; }
+    const quick = 1 - (k.charge || 0);
+    const pts = k.isMan ? 250 : k.text.length * 10 + Math.round(quick * 40) + (k.quick ? 30 : 0) + (k.big ? 60 : 0);
+    mgScore(pts, k.x, k.y - p * 20 * sc);
+    mgBurst(k.x, k.y - p * 12 * sc, ['#ffffff', '#e8f4ff', '#bcdcff'], k.isMan ? 30 : 18, 260, { up: true });
+    if (k.isMan) { mgFloat('snowman bonus!', k.x, k.y - p * 30, '#ffd23f', 1.2); sfx.levelup(); k.dead = 1; }
+    else { k.down = 1; M.snowHits++; if (quick > .7) mgFloat('quick!', k.x, k.y - p * 26 * sc, '#7cf3ff'); }
+    sfx.kill(M.combo); M.shake = Math.max(M.shake, .15); M.freeze = .03;
+  },
+  heal(M) { M.lives = Math.min(M.lives + 1, 5); M.splats = []; },
+  bomb(M) { mgFloat('blizzard!', M.cx, M.top + M.h * .3, '#ffffff', 1.6); for (const k of M.kids) if (!k.done && k.up > .3) { k.done = true; this.land(k); } M.balls = []; },
+  update(dt, rdt, M) {
+    const p = M.px;
+    for (const s of M.splats) s.life -= rdt; M.splats = M.splats.filter(s => s.life > 0);
+    // my snowballs
+    for (const b of M.mine) { b.t += rdt / .32; if (b.t >= 1 && !b.hitDone) { b.hitDone = true; this.land(b.k); } }
+    M.mine = M.mine.filter(b => b.t < 1.05);
+    for (const k of M.kids) { k.hitT = Math.max(0, (k.hitT || 0) - rdt * 5); if (k.down) { k.up -= rdt * 3; if (k.up <= -.2) k.gone = true; } }
+    M.kids = M.kids.filter(k => !k.gone);
+    if (M.man) { if (M.man.dead) { M.man.dead -= rdt * 2; if (M.man.dead <= 0) M.man = null; } }
+    if (!dt) return;
+    M.hud = 'round ' + M.wave + ' · ' + M.snowHits + ' hits';
+    if (M.brk > 0) { M.brk -= dt; return; }
+    const S5 = this.slots();
+    // spawn kids
+    const maxUp = Math.min(4, 1 + Math.ceil(M.wave / 2));
+    if (M.left > 0) {
+      M.spawn -= dt;
+      const free = S5.map((_, i) => i).filter(i => !M.kids.some(k => k.slot === i));
+      if (M.spawn <= 0 && free.length && M.kids.filter(k => !k.down).length < maxUp) {
+        M.left--; M.spawn = Math.max(.7, 2.2 - M.wave * .15) * rand(.7, 1.3);
+        const slot = pick(free), [x, y, sc] = S5[slot];
+        const r = Math.random(), quick = M.wave >= 2 && r < .22, big = !quick && M.wave >= 3 && r < .38;
+        const band = mgBand(Math.floor(M.wave / 2));
+        const text = quick ? mgPick(3, 4, mgAvoid()) : big ? mgPick(6, 9, mgAvoid()) : mgPick(band[0], band[1], mgAvoid());
+        const time = Math.max(2.6, 6.2 - M.wave * .32) * (quick ? .62 : big ? 1.5 : 1) * (sc < 1 ? 1.1 : 1);
+        M.kids.push({ text, typed: 0, slot, x: x + rand(-8, 8), y, sc, up: 0, charge: 0, time, quick, big, hp: big ? 2 : 1, pal: { ...pick(KID_PALS), s: pick(SKIN_T) }, ph: rand(0, 6), throwT: 0 });
+      }
+    } else if (!M.kids.length && !M.mine.length && !M.balls.length) this.nextWave(M);
+    // kids rise, charge and throw
+    for (const k of M.kids) {
+      if (k.down) continue;
+      k.up = Math.min(1, k.up + dt * 3);
+      if (k.done || k.up < 1) continue;
+      k.charge += dt / k.time;
+      if (k.charge >= 1) {
+        k.charge = 0; k.throwT = .35; k.time *= .9;
+        const tx = clamp(M.cx + rand(-M.w * .35, M.w * .35), M.L + 60, M.R - 60), ty = M.top + M.h * rand(.25, .75);
+        const u = clamp(M.w / 78, p, p * 1.8); M.balls.push({ x0: k.x + u * 6 * k.sc, y0: k.y - u * 12 * k.sc, x1: tx, y1: ty, t: 0, dur: .85 });
+        gsfx.hit();
+      }
+    }
+    // their snowballs fly at the screen
+    for (const b of M.balls) {
+      b.t += dt / b.dur;
+      if (b.t >= 1) { b.done = true; M.splats.push({ x: b.x1, y: b.y1, r: Math.min(M.w, M.h) * rand(.16, .24), life: 2.6, max: 2.6, seed: Math.random() * 1000 }); mgHurt(); noise(.12, .3, 900); }
+    }
+    M.balls = M.balls.filter(b => !b.done);
+    // bonus snowman slides across the back
+    M.manT -= dt;
+    if (M.manT <= 0 && !M.man) { M.manT = rand(22, 32); const dir = Math.random() < .5 ? 1 : -1; M.man = { isMan: true, text: mgPick(7, 9, mgAvoid()), typed: 0, x: dir > 0 ? M.L - 40 : M.R + 40, y: M.top + M.h * .3, v: dir * M.w / 9, sc: .9 }; mgFloat('a snowman! type it for a bonus', M.cx, M.top + M.h * .18, '#ffd23f', 1); }
+    if (M.man && !M.man.done) { M.man.x += M.man.v * dt; if (M.man.x < M.L - 80 || M.man.x > M.R + 80) M.man = null; }
+  },
+  draw(g, t, M) {
+    const p = M.px, S5 = this.slots(), sky = g.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, '#7fb6e6'); sky.addColorStop(.55, '#cfe6fa'); sky.addColorStop(1, '#eef6ff');
+    g.fillStyle = sky; g.fillRect(0, 0, W, H);
+    // sun + hills + pines
+    g.fillStyle = 'rgba(255,250,220,.8)'; g.beginPath(); g.arc(M.L + M.w * .85, M.top + M.h * .08, p * 9, 0, 7); g.fill();
+    const hill = (base, amp, col, f, ph) => { g.fillStyle = col; g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= W + 8; x += 8) g.lineTo(x, base - amp * (.5 + .5 * Math.sin(x / W * 6.28 * f + ph))); g.lineTo(W, H); g.fill(); };
+    hill(M.top + M.h * .3, M.h * .1, '#b9d6f0', 1.3, 1);
+    for (let i = 0; i < 14; i++) { const x = (i * 97.3 % 1) * W + i * W / 14, y = M.top + M.h * .3 + Math.sin(i * 2.1) * p * 2, s = p * (2.2 + (i % 3) * .6); g.fillStyle = '#5f8fa8'; g.beginPath(); g.moveTo(x, y - s * 6); g.lineTo(x + s * 2.4, y); g.lineTo(x - s * 2.4, y); g.fill(); g.fillStyle = '#f4f8ff'; g.beginPath(); g.moveTo(x, y - s * 6); g.lineTo(x + s * .9, y - s * 4); g.lineTo(x - s * .9, y - s * 4); g.fill(); }
+    hill(M.top + M.h * .36, M.h * .05, '#e6f1fb', .8, 3);
+    g.fillStyle = '#f4f8ff'; g.fillRect(0, M.top + M.h * .36, W, H);
+    // snowman
+    const man = M.man;
+    if (man) { spr(g, 'snowman', man.x, man.y + p * 2, clamp(M.w / 78, p, p * 1.8) * man.sc * 1.2, { a: man.dead ? clamp(man.dead, 0, 1) : 1, white: man.dead ? 1 - man.dead : 0 }); }
+    // forts and kids, back row first
+    const u = clamp(M.w / 78, p, p * 1.8);
+    for (const [i, [x, y, sc]] of S5.entries()) {
+      const k = M.kids.find(q => q.slot === i), s = u * sc;
+      if (k) {
+        const rise = clamp(k.up, 0, 1), ky = y + (1 - rise) * s * 13, wob = k.throwT > 0 ? -s * 2 : Math.sin(t * 3 + k.ph) * s * .3;
+        if (k.throwT > 0) k.throwT -= 1 / 60;
+        g.save(); g.beginPath(); g.rect(0, 0, W, y - s * 2); g.clip();
+        spr(g, 'kid', k.x, ky + wob, s * 1.15, { pal: k.pal, white: k.hitT, sx: k.big ? 1.25 : 1, sy: k.big ? 1.15 : 1 });
+        g.restore();
+        // snowball held up while winding up
+        if (!k.down && !k.done && rise >= 1) { const hx = k.x + s * 6, hy = ky - s * (9 + k.charge * 5); g.fillStyle = '#ffffff'; g.beginPath(); g.arc(hx, hy, s * 1.8, 0, 7); g.fill(); g.strokeStyle = 'rgba(80,110,150,.5)'; g.lineWidth = 1; g.stroke(); }
+      }
+      // the fort
+      const fw = s * 16, fh = s * 7;
+      g.fillStyle = 'rgba(70,110,160,.22)'; g.beginPath(); g.ellipse(x, y + s * 1.2, fw * .62, s * 1.6, 0, 0, 7); g.fill();
+      g.fillStyle = '#ffffff'; rr(g, x - fw / 2, y - fh, fw, fh + s, s * 3); g.fill();
+      g.fillStyle = '#dbe9f7'; rr(g, x - fw / 2, y - fh * .35, fw, fh * .35 + s, s * 2); g.fill();
+      g.strokeStyle = 'rgba(120,160,200,.45)'; g.lineWidth = Math.max(1, s * .4);
+      for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) { const bx = x - fw / 2 + (c + (r % 2 ? .5 : 0)) * fw / 4, by = y - fh + r * fh / 2; if (bx + fw / 4 > x + fw / 2 + 1) continue; g.strokeRect(bx + 2, by + 2, fw / 4 - 4, fh / 2 - 2); }
+      // throw meter + word
+      if (k && !k.down && !k.done && k.up >= 1) {
+        const mw = Math.max(40, fw * .7), mx = x - mw / 2, my = y - fh - s * 17 * (k.big ? 1.15 : 1);
+        g.fillStyle = 'rgba(20,30,50,.35)'; rr(g, mx, my, mw, Math.max(4, s * 1.2), 3); g.fill();
+        g.fillStyle = k.charge > .7 ? '#ff4d6d' : k.charge > .4 ? '#ffb13d' : '#5fd1ff'; rr(g, mx, my, mw * k.charge, Math.max(4, s * 1.2), 3); g.fill();
+        k.pulse = Math.max(0, (k.pulse || 0) - .08);
+        mgWord(g, k.text, k.typed, x, my - fs * .9, { locked: M.target === k, pulse: k.pulse });
+      }
+    }
+    if (man && !man.done) mgWord(g, man.text, man.typed, man.x, man.y - clamp(M.w / 78, p, p * 1.8) * 19, { locked: M.target === man });
+    // my snowballs (from the bottom toward the kid)
+    for (const b of M.mine) { const u = clamp(b.t, 0, 1), x = b.x0 + (b.x1 - b.x0) * u, y = b.y0 + (b.y1 - b.y0) * u - Math.sin(u * Math.PI) * M.h * .18, r = p * (5 - u * 3); g.fillStyle = '#ffffff'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.strokeStyle = 'rgba(80,110,150,.4)'; g.stroke(); }
+    // their snowballs (growing as they come at you)
+    for (const b of M.balls) { const u = clamp(b.t, 0, 1), x = b.x0 + (b.x1 - b.x0) * u, y = b.y0 + (b.y1 - b.y0) * u - Math.sin(u * Math.PI) * M.h * .12, r = p * 1.6 + u * u * p * 14; g.fillStyle = 'rgba(60,90,130,.18)'; g.beginPath(); g.arc(x + r * .2, y + r * .25, r, 0, 7); g.fill(); g.fillStyle = '#ffffff'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.fillStyle = '#dfeaf6'; g.beginPath(); g.arc(x + r * .25, y + r * .25, r * .6, 0, 7); g.fill(); }
+    // splats on the screen
+    for (const s of M.splats) {
+      const a = clamp(s.life / s.max * 1.6, 0, .92); g.globalAlpha = a; g.fillStyle = '#ffffff';
+      let sd = s.seed; const rn = () => (sd = (sd * 9301 + 49297) % 233280) / 233280;
+      g.beginPath(); g.arc(s.x, s.y, s.r * .6, 0, 7); g.fill();
+      for (let i = 0; i < 9; i++) { const ang = rn() * 6.28, d = s.r * (.45 + rn() * .4); g.beginPath(); g.arc(s.x + Math.cos(ang) * d, s.y + Math.sin(ang) * d, s.r * (.12 + rn() * .14), 0, 7); g.fill(); }
+      for (let i = 0; i < 4; i++) { const dx = (rn() - .5) * s.r, len = s.r * (.3 + rn() * .5) * (1 - s.life / s.max + .4); g.fillRect(s.x + dx - 3, s.y, 6, len); g.beginPath(); g.arc(s.x + dx, s.y + len, 4, 0, 7); g.fill(); }
+      g.globalAlpha = 1;
+    }
+    // your own fort along the bottom
+    g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= W + 10; x += 10) g.lineTo(x, M.bot + 6 - Math.abs(Math.sin(x * .013)) * p * 3); g.lineTo(W, H); g.fill();
+    if (phase !== 'run') mgText(g, 'snowball fight', M.cx, M.top + M.h * .12, { size: 26, bold: true, col: '#ffffff', font: LOGOF, shadow: 'rgba(40,70,110,.5)' });
+  },
+  powerups: true,
+  stats: M => [['kids hit', M.snowHits], ['round', M.bestWave]],
+  ctx: M => ({ snow: M.snowHits, wave: M.bestWave }),
+  art(g, w, h) {
+    const sky = g.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, '#7fb6e6'); sky.addColorStop(1, '#eef6ff'); g.fillStyle = sky; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#f4f8ff'; g.fillRect(0, h * .62, w, h);
+    spr(g, 'kid', w * .3, h * .7, 2.4, { pal: KID_PALS[0] }); spr(g, 'kid', w * .72, h * .64, 2, { pal: KID_PALS[2] });
+    g.fillStyle = '#ffffff'; rr(g, w * .14, h * .6, w * .32, h * .16, 8); g.fill(); rr(g, w * .58, h * .56, w * .28, h * .14, 8); g.fill();
+    g.beginPath(); g.arc(w * .52, h * .3, 7, 0, 7); g.fill(); g.strokeStyle = 'rgba(80,110,150,.5)'; g.stroke();
+    for (let i = 0; i < 14; i++) { g.fillStyle = 'rgba(255,255,255,.9)'; g.fillRect((i * 37) % w, (i * 53) % (h * .6), 2, 2); }
+  },
+};
+STARS.snowball = [600, 2200, 5500];
+MODES.snowball = { i: '<circle cx="12" cy="12" r="5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>' };
+
+/* ---- snow over the menus ---- */
+const SNOWFX = (() => {
+  const c = document.createElement('canvas'); c.id = 'snowfx'; c.setAttribute('aria-hidden', 'true'); document.body.appendChild(c);
+  const g = c.getContext('2d'); let fl = [], raf = 0, last = 0, w = 0, h = 0;
+  const size = () => { const d = Math.min(2, devicePixelRatio || 1); w = c.width = innerWidth * d; h = c.height = innerHeight * d; c.style.width = innerWidth + 'px'; c.style.height = innerHeight + 'px'; fl = Array.from({ length: Math.round(Math.min(70, innerWidth * innerHeight / 22000)) }, () => ({ x: Math.random() * w, y: Math.random() * h, r: (Math.random() * 1.8 + .7) * d, v: Math.random() * .5 + .35, p: Math.random() * 6.28 })); };
+  function frame(now) {
+    raf = requestAnimationFrame(frame);
+    if (document.hidden || now - last < 33) return; const dt = Math.min(60, now - (last || now)); last = now;
+    g.clearRect(0, 0, w, h);
+    if (isGame() && page === 'test') return;
+    g.fillStyle = '#ffffff';
+    for (const f of fl) { f.y += f.v * f.r * dt * .03; f.x += Math.sin(now * .0007 + f.p) * .3; if (f.y > h + 4) { f.y = -4; f.x = Math.random() * w; } g.globalAlpha = .35 + f.r * .12; g.beginPath(); g.arc(f.x, f.y, f.r, 0, 6.28); g.fill(); }
+    g.globalAlpha = 1;
+  }
+  function sync() {
+    const on = winterOn() && !reduceMotion;
+    document.body.classList.toggle('winter', winterOn());
+    if (on && !raf) { size(); last = 0; raf = requestAnimationFrame(frame); }
+    if (!on && raf) { cancelAnimationFrame(raf); raf = 0; g.clearRect(0, 0, w, h); }
+  }
+  addEventListener('resize', () => { if (raf) size(); });
+  return { sync };
+})();
+
+/* ---- snow inside the games ---- */
+const gameSnow = [];
+function mgWinterDraw(g) {
+  if (!winterOn() || reduceMotion) return;
+  if (!gameSnow.length) for (let i = 0; i < 46; i++) gameSnow.push({ x: Math.random(), y: Math.random(), r: Math.random() * 1.6 + .8, v: Math.random() * .04 + .04, p: Math.random() * 6.28 });
+  const now = performance.now();
+  g.fillStyle = '#ffffff';
+  for (const f of gameSnow) { f.y += f.v * f.r / 60; if (f.y > 1.02) { f.y = -.02; f.x = Math.random(); } const x = f.x * W + Math.sin(now * .0008 + f.p) * 8; g.globalAlpha = .55; g.beginPath(); g.arc(x, f.y * H, f.r * 1.4, 0, 6.28); g.fill(); }
+  g.globalAlpha = 1;
+}
+
 /* =================== game library (mode menu) =================== */
 const CATS = {
   fav: { n: 'favorites', c: '#ffb000' },
@@ -6546,7 +6845,7 @@ const MODE_META = {
   race: ['multi', 'medium'], versus: ['multi', 'medium'],
 };
 for (const k in GAMES) MODE_META[k] = [GAMES[k].cat, GAMES[k].diff];
-const LIB_ORDER = ['learn', 'practice', 'time', 'words', 'quote', 'daily', 'custom', 'zen', 'arcade', 'boss', 'zombie', 'space', 'runner', 'pong', 'scramble', 'spell', 'chain', 'hangman', 'backwards', 'memory', 'rhythm', 'ladder', 'onelife', 'blind', 'survival', 'fishing', 'bubble', 'story', 'restaurant', 'pet', 'race', 'versus'];
+const LIB_ORDER = ['learn', 'practice', 'time', 'words', 'quote', 'daily', 'custom', 'zen', 'arcade', 'snowball', 'boss', 'zombie', 'space', 'runner', 'pong', 'scramble', 'spell', 'chain', 'hangman', 'backwards', 'memory', 'rhythm', 'ladder', 'onelife', 'blind', 'survival', 'fishing', 'bubble', 'story', 'restaurant', 'pet', 'race', 'versus'];
 const NEW_MODES = new Set(['blind', 'onelife', 'ladder', ...Object.keys(GAMES)]);
 const modeName = m => (MODES[m] && MODES[m].n) || m;
 const DIFFN = { easy: 1, medium: 2, hard: 3 };
@@ -6802,6 +7101,7 @@ const SETTINGS = [
   { k: 'focusMode', n: 'focus mode', d: 'Fades out the top bar, settings and footer while you type.', b: 1 },
   { k: 'streakFlame', n: 'streak flame', d: 'A flame counter shows up after 20 correct characters in a row, and the caret starts glowing past 50. One mistake puts it out.', b: 1 },
   { k: 'typingTrail', n: 'ink trail', d: 'Each letter flashes your accent color the instant you type it, then settles to normal. It leaves a smooth glowing trail behind the caret without slowing anything down.', b: 1 },
+  { k: 'winterFx', n: 'winter snow', d: 'Snow falls over the menus and games, with snowy keys, until the end of February.', b: 1 },
   { k: 'smoothLines', n: 'smooth line scroll', d: 'Lines slide up smoothly instead of jumping.', b: 1 },
   { k: 'hideExtra', n: 'hide extra letters', d: 'Letters typed past the end of a word are not shown.', b: 1 },
   { sec: 'arcade' },
@@ -7072,6 +7372,7 @@ function applySettings(skipCaret) {
   r.setProperty('--lineT', S.smoothLines ? '.2s' : '0s');
   caretEl.className = 'st-' + S.caretStyle;
   app.classList.toggle('tglow', !!(THEME_X[S.theme] || {}).glow);
+  try { SNOWFX.sync(); } catch (e) {}
   app.classList.toggle('tlight', lum0(t[0]) > .5);
   app.classList.toggle('focusmode', S.focusMode);
   app.classList.toggle('trail', S.typingTrail && !reduceMotion);
@@ -7257,7 +7558,7 @@ const SLOTS = [
   ['bubble', 'word bubbles', '<rect x="3" y="7" width="18" height="10" rx="5"/>'],
 ];
 const RAR_S = [['common', '#9aa6bf'], ['rare', '#4fa3ff'], ['epic', '#c77dff'], ['legendary', '#ffb000']];
-const rarityOf = it => it[3] === 0 ? null : it[3] <= 200 ? 0 : it[3] <= 400 ? 1 : it[3] <= 700 ? 2 : 3;
+const rarityOf = it => it[3] === 0 ? null : it[3] < 0 ? 3 : it[3] <= 200 ? 0 : it[3] <= 400 ? 1 : it[3] <= 700 ? 2 : 3;
 const itemKey = (slot, id) => slot + ':' + id;
 const owned = (slot, id) => { const it = SHOP.find(x => x[0] === slot && x[1] === id); return !!it && (it[3] === 0 || save.own.includes(itemKey(slot, id))); };
 const equipped = (slot, id) => slot === 'theme' ? S.theme === id : save.eq[slot] === id;
@@ -7319,6 +7620,8 @@ function canvasPrev(key, w, h, draw) {
 function bubbleHtml(id, txt) { return `<span class="wb wb-${id}"><b>${txt.slice(0, 2)}</b>${txt.slice(2)}</span>`; }
 function previewOf(it) {
   const [slot, id] = it;
+  if (slot === 'banner') return `<div class="sp-ban" style="background:${(typeof BANNERS !== 'undefined' && BANNERS[id]) || 'var(--main)'}"><i></i></div>`;
+  if (slot === 'border') return `<div class="sp-bd"><i class="bdm ${(typeof BORDERS !== 'undefined' && BORDERS[id]) || ''}"></i></div>`;
   if (slot === 'caret') return `<div class="sp-caret"><span>typ</span><i class="sp-c" data-skin="${id}"></i></div>`;
   if (slot === 'effect') return `<div class="sp-eff fxp-${id}"><i>h</i><i>e</i><i>l</i><i>l</i><i>o</i></div>`;
   if (slot === 'car') return `<div class="sp-car"><div class="sp-road"></div>${carSvg(id)}</div>`;
@@ -7338,14 +7641,15 @@ let shopTab = 'caret', shopFilter = 'all', shopNew = new Set();
 function shopCard(it, deal) {
   const [slot, id, name, price0, blurb] = it, own = owned(slot, id), on = equipped(slot, id);
   const price = deal ? deal.price : price0, can = (save.coins | 0) >= price, r = rarityOf(it);
-  const btn = on ? `<span class="sbtn on">${sv('<path d="M5 12l5 5 9-10"/>', 14)}equipped</span>` : own ? `<button class="sbtn" data-equip="${slot}|${esc(id)}">equip</button>`
+  const excl = price0 < 0;
+  const btn = excl && !own ? `<span class="sbtn lock">${sv('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', 13)}reward</span>` : on ? `<span class="sbtn on">${sv('<path d="M5 12l5 5 9-10"/>', 14)}equipped</span>` : own ? `<button class="sbtn" data-equip="${slot}|${esc(id)}">equip</button>`
     : `<button class="sbtn buy${can ? '' : ' no'}" data-buy="${slot}|${esc(id)}"${deal ? ' data-deal="1"' : ''}>${COIN_SVG}${fmt(price)}${deal ? ` <s>${fmt(price0)}</s>` : ''}</button>`;
   const rc = r == null ? '' : RAR_S[r];
   return `<div class="scard${on ? ' on' : ''}${own ? ' own' : ''}${r != null ? ' r' + r : ''}" style="${rc ? '--rc:' + rc[1] : ''}" data-item="${slot}|${esc(id)}">
     ${deal ? `<span class="sdeal">${Math.round((1 - deal.off) * 100)}% off</span>` : shopNew.has(itemKey(slot, id)) ? '<span class="sdeal snew">new</span>' : ''}
     <div class="sprev">${previewOf(it)}</div>
     <div class="sinfo"><div class="srow"><b>${esc(name)}</b>${rc ? `<span class="srar">${rc[0]}</span>` : '<span class="srar sfree">starter</span>'}</div><small>${esc(blurb)}</small></div>
-    <div class="sfoot">${btn}${!own && !can ? `<small class="sneed">${fmt(price - (save.coins | 0))} more</small>` : ''}</div></div>`;
+    <div class="sfoot">${btn}${!own && !can && !excl ? `<small class="sneed">${fmt(price - (save.coins | 0))} more</small>` : ''}</div></div>`;
 }
 const BOXES = [
   ['box', 'mystery box', 120, 'any item you don’t have', 0, '#8b5cf6'],
@@ -9505,7 +9809,7 @@ function myProfile() {
   const bw = bestWpm(), lv = levelOf(save.xp || 0).lv, pet = save.pet;
   let plays = 0; for (const k in save.mg) plays += save.mg[k].plays || 0;
   return { av: myAv(), title: save.eq.title || '', banner: save.eq.banner || 'classic', border: save.eq.border || 'classic', fav: favGame(), lvl: lv, wpm: bw.wpm, acc: bw.acc, games: plays, tests: save.totals.completed | 0,
-    pet: pet ? { name: String(pet.name).slice(0, 14), col: pet.col | 0, xp: pet.xp | 0 } : null, hat: save.eq.hat || 'none' };
+    pet: pet ? { name: String(pet.name).slice(0, 14), col: pet.col | 0, xp: pet.xp | 0 } : null, hat: save.eq.hat || 'none', streak: typeof streakNow === 'function' ? streakNow() : 0 };
 }
 let profSig = '';
 function profilePush() {
@@ -9577,7 +9881,7 @@ function cardHtml(name, p, extra) {
   return `<div class="pcard ${BORDERS[p.border] || ''}">
     <div class="pcban" style="background:${BANNERS[p.banner] || BANNERS.classic}"></div>
     <div class="pcav">${avImg(p.av, 104, 'big')}<span class="pclv">lv ${p.lvl | 0 || 1}</span></div>
-    <div class="pcname"><b>${esc(name)}</b>${ttl ? `<em class="ttl">${esc(ttl)}</em>` : ''}</div>
+    <div class="pcname"><b>${esc(name)}</b>${ttl ? `<em class="ttl">${esc(ttl)}</em>` : ''}${(p.streak | 0) > 1 ? `<span class="pcstk">${flameSvg(14)}${p.streak | 0} day streak</span>` : ''}</div>
     <div class="pcstats">
       <div><b>${wpm || '—'}</b><small>best wpm</small></div>
       <div><b>${acc ? acc + '%' : '—'}</b><small>accuracy</small></div>
@@ -9643,7 +9947,7 @@ function profClick(e) {
 }
 
 /* ---- leaderboards ---- */
-const LB_GAMES = ['boss', 'zombie', 'space', 'runner', 'arcade', 'rhythm', 'bubble', 'pong', 'chain', 'scramble', 'spell', 'hangman', 'backwards', 'restaurant', 'fishing'];
+const LB_GAMES = ['snowball', 'boss', 'zombie', 'space', 'runner', 'arcade', 'rhythm', 'bubble', 'pong', 'chain', 'scramble', 'spell', 'hangman', 'backwards', 'restaurant', 'fishing'];
 let lbBoard = 'wpm', lbPeriod = 'week', lbReq = 0;
 const lbName = b => b === 'wpm' ? 'typing speed' : b === 'g:arcade' ? 'word arcade' : (GAMES[b.slice(2)] || {}).n || b.slice(2);
 const lbIcon = b => b === 'wpm' ? MODES.time.i : (MODES[b.slice(2)] || {}).i || MODES.arcade.i;
@@ -9710,6 +10014,103 @@ async function lbSubmit(board, score, acc) {
   navAvatar();
 })();
 function navAvatar() { const b = document.querySelector('nav.icons .navav'); if (b) b.innerHTML = avImg(myAv(), 26); }
+
+/* =================== daily streak + winter prizes =================== */
+const dayAdd = (k, n) => { const d = new Date(k + 'T12:00:00'); d.setDate(d.getDate() + n); return dayKey(d); };
+save.streak = Object.assign({ n: 0, best: 0, last: '', days: [], got: [] }, save.streak || {});
+const STREAK_R = [
+  [3, 150], [7, 400, 'title', 'onfire'], [14, 600, 'banner', 'ember'], [21, 800], [30, 1200, 'border', 'flame'], [45, 1500], [60, 2000, 'title', 'unbreak'], [100, 4000, 'border', 'hall'],
+];
+TITLES.onfire = 'on fire'; TITLES.unbreak = 'unbreakable'; TITLES.snowchamp = 'snow champion';
+BANNERS.ember = 'radial-gradient(70% 90% at 50% 120%,#ffb13d,#ff4d1f 45%,#3a0a0a 85%)';
+BANNERS.winter = 'radial-gradient(2px 2px at 15% 30%,#fff 60%,transparent),radial-gradient(2px 2px at 55% 20%,#fff 60%,transparent),radial-gradient(3px 3px at 80% 60%,#fff 60%,transparent),radial-gradient(2px 2px at 35% 75%,#fff 60%,transparent),linear-gradient(160deg,#2a4a8a,#6aa8e8 60%,#dff0ff)';
+BORDERS.flame = 'bd-fire'; BORDERS.hall = 'bd-hall'; BORDERS.frost = 'bd-frost';
+SHOP.push(
+  ['title', 'onfire', 'on fire', -1, 'reach a 7 day streak'],
+  ['title', 'unbreak', 'unbreakable', -1, 'reach a 60 day streak'],
+  ['title', 'snowchamp', 'snow champion', -1, 'get 3 stars in snowball fight'],
+  ['banner', 'ember', 'ember', -1, 'reach a 14 day streak'],
+  ['banner', 'winter', 'winter night', -1, 'play snowball fight this winter'],
+  ['border', 'flame', 'streak flame', -1, 'reach a 30 day streak'],
+  ['border', 'frost', 'frost', -1, 'hit 50 kids in snowball fight'],
+  ['border', 'hall', 'hall of fame', -1, 'reach a 100 day streak'],
+);
+function grant(slot, id) { const k = slot + ':' + id; if (save.own.includes(k)) return false; save.own.push(k); return true; }
+function streakNow() { const s = save.streak, t = dayKey(); return s.last === t || s.last === dayAdd(t, -1) ? s.n : 0; }
+const playedToday = () => save.streak.last === dayKey();
+// called whenever the player finishes something
+function streakTick() {
+  const s = save.streak, t = dayKey();
+  if (s.last === t) return;
+  s.n = s.last === dayAdd(t, -1) ? s.n + 1 : 1;
+  s.last = t; s.best = Math.max(s.best, s.n);
+  s.days.push(t); if (s.days.length > 40) s.days.splice(0, s.days.length - 40);
+  const coins = Math.min(50, 8 + s.n * 2);
+  save.coins += coins;
+  const r = STREAK_R.find(x => x[0] === s.n && !s.got.includes(x[0]));
+  if (r) {
+    s.got.push(r[0]); save.coins += r[1];
+    if (r[2]) grant(r[2], r[3]);
+    setTimeout(() => streakCelebrate(r), 1400);
+  } else setTimeout(() => toast(`${s.n} day streak! +${coins} coins`), 1400);
+  streakChip(true); persist();
+}
+function streakCelebrate(r) {
+  const it = r[2] ? SHOP.find(x => x[0] === r[2] && x[1] === r[3]) : null;
+  sfx.levelup(); confetti(80); haptic('MEDIUM');
+  openModal(r[0] + ' day streak!', `<div class="stkcel"><div class="stkbig">${flameSvg(64)}<b>${r[0]}</b></div><p>you played ${r[0]} days in a row. that’s real practice.</p>
+    <div class="stkgift"><span>${COIN_SVG}+${fmt(r[1])} coins</span>${it ? `<span>${sv('<path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z"/>', 16)}new ${r[2]}: <b>${esc(it[2])}</b></span>` : ''}</div></div>`);
+}
+const flameSvg = (s = 18) => `<svg class="flm" viewBox="0 0 24 24" width="${s}" height="${s}"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-4-1-6 1-9.5z" fill="currentColor"/><path d="M12 13c.6 1.6 2 2.3 2 4a2 2 0 0 1-4 0c0-1 .4-1.6 1-2.2.1.8.5 1.2 1 1.2-.1-1.3-.4-2 0-3z" fill="#fff6c0"/></svg>`;
+function streakChip(bump) {
+  let c = $('streakChip');
+  if (!c) { c = document.createElement('button'); c.id = 'streakChip'; c.className = 'stkchip'; $('coinChip').after(c); c.addEventListener('click', () => { audioUnlock(); sfx.key(); streakModal(); }); }
+  const n = streakNow(), hot = playedToday();
+  c.className = 'stkchip' + (hot ? ' hot' : n ? ' risk' : ' cold');
+  c.setAttribute('aria-label', n + ' day streak');
+  c.innerHTML = flameSvg(15) + '<b>' + n + '</b>';
+  if (bump && !reduceMotion) { c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); }
+}
+function streakModal() {
+  const s = save.streak, n = streakNow(), t = dayKey(), hot = playedToday();
+  const week = Array.from({ length: 7 }, (_, i) => dayAdd(t, i - 6)).map(d => { const wd = new Date(d + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'narrow' }); return `<div class="stkd${s.days.includes(d) ? ' on' : ''}${d === t ? ' today' : ''}"><i>${s.days.includes(d) ? flameSvg(16) : ''}</i><small>${wd}</small></div>`; }).join('');
+  const next = STREAK_R.find(r => r[0] > n) || STREAK_R[STREAK_R.length - 1], prev = [...STREAK_R].reverse().find(r => r[0] <= n);
+  const from = prev ? prev[0] : 0, pct = Math.min(100, (n - from) / (next[0] - from) * 100);
+  const reward = r => { const it = r[2] ? SHOP.find(x => x[0] === r[2] && x[1] === r[3]) : null; return `${fmt(r[1])} coins${it ? ' + ' + r[2] + ' “' + esc(it[2]) + '”' : ''}`; };
+  openModal('daily streak', `<div class="stkm">
+    <div class="stkbig ${hot ? 'hot' : 'cold'}">${flameSvg(70)}<b>${n}</b></div>
+    <p class="stklead">${hot ? 'you’re done for today. come back tomorrow to keep it going!' : n ? 'finish a lesson, test or game today to keep your streak!' : 'finish a lesson, test or game to start a streak.'}</p>
+    <div class="stkweek">${week}</div>
+    <div class="stknext"><div><small>next reward at day ${next[0]}</small><b>${reward(next)}</b></div><div class="stkbar"><i style="width:${pct}%"></i></div></div>
+    <div class="stklist">${STREAK_R.map(r => `<div class="${s.got.includes(r[0]) ? 'got' : n >= r[0] ? 'got' : ''}"><span>day ${r[0]}</span><em>${reward(r)}</em>${s.got.includes(r[0]) ? sv('<path d="M5 12l5 5 9-10"/>', 16) : ''}</div>`).join('')}</div>
+    <p class="stkbest">best streak: <b>${s.best}</b> days · every day you play also gives up to 50 coins</p></div>`);
+}
+// winter prizes from snowball fight
+function winterPrize(c) {
+  if (!c || c.kind !== 'game' || c.game !== 'snowball') return;
+  const got = [];
+  if (grant('banner', 'winter')) got.push('banner “winter night”');
+  save.cnt.snow = (save.cnt.snow | 0) + (c.snow | 0);
+  if (save.cnt.snow >= 50 && grant('border', 'frost')) got.push('border “frost”');
+  if ((c.score | 0) >= STARS.snowball[2] && grant('title', 'snowchamp')) got.push('title “snow champion”');
+  if (got.length) setTimeout(() => { toast('winter prize: ' + got.join(', ')); sfx.levelup(); }, 2200);
+}
+const _progress0 = progress;
+progress = function (c) { try { streakTick(); winterPrize(c); } catch (e) {} return _progress0(c); };
+
+/* ---- winter event strip in the game library ---- */
+const _buildSheet0 = buildSheet;
+buildSheet = function () {
+  _buildSheet0();
+  if (!isWinter() || classOn() || libCat !== 'all' || ($('libQ').value || '').trim()) return;
+  const end = new Date(new Date().getFullYear() + (new Date().getMonth() === 11 ? 1 : 0), 2, 1), days = Math.ceil((end - new Date()) / 864e5);
+  const got = ['banner:winter', 'border:frost', 'title:snowchamp'].filter(k => save.own.includes(k)).length;
+  $('mgrid').insertAdjacentHTML('afterbegin', `<button class="wevent" data-mode-pick="snowball">
+    <div class="weart">${cardArt('snowball')}</div>
+    <div class="wetx"><span>${sv(MODES.snowball.i, 14)}winter event · ${days} days left</span><b>snowball fight</b><em>win the winter banner, the frost border and the snow champion title · ${got}/3 prizes</em></div>
+    <i class="wego">play</i></button>`);
+};
+streakChip();
 
 /*ACCT_END*/
 if (dailyGift(false)) document.querySelector('nav.icons [data-page="shop"]').classList.add('dot');
